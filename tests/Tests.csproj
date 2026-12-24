@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <NuGetAudit>false</NuGetAudit>
+    <Authors>Sokenzane</Authors>
+    <REPOManagedDir Condition="'$(REPOManagedDir)' == ''">H:\Games\Steam\steamapps\common\REPO\REPO_Data\Managed</REPOManagedDir>
+    <BepInExCoreDir Condition="'$(BepInExCoreDir)' == ''">$(APPDATA)\r2modmanPlus-local\REPO\profiles\Taxman Dev\BepInEx\core</BepInExCoreDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../src/Catalog.cs;../src/Collection.cs;../src/SaveFile.cs;../src/Wire.cs;../src/Depth.cs" LinkBase="src" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(REPOManagedDir)\UnityEngine.CoreModule.dll" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(REPOManagedDir)\Newtonsoft.Json.dll" />
+    <Reference Include="Mono.Cecil" HintPath="$(BepInExCoreDir)\Mono.Cecil.dll" />
+    <None Include="../assets/entrance_mesh.bin.gz" Link="entrance_mesh.bin.gz" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

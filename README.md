@@ -1,0 +1,145 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Sokenzane/REPO-TrophyRoom/main/icon.png" alt="" width="160">
+</p>
+
+# Trophy Room
+
+Somewhere on a wall of the R.E.P.O. shop hangs an "Employee of the Month" poster. One corner is coming loose. Behind it somebody dug a hole, and at the end of the hole 26 pedestals wait under dusty sheets. Your crew's best moments go on one side. The worst go on the wall of shame, with the name of whoever did it.
+
+Trophies give nothing: no money, no bonus. They stay from run to run, so the room fills up over the weeks.
+
+The host needs the mod. Friends who have it too can enter the room, and they keep the crew's feats in their own collection.
+
+## How to use it
+
+1. Play. When someone earns a trophy, a short message says so.
+2. In the shop, find the poster on one of the walls and tap **E** to peel it off. Hold **E** to go through the hole.
+3. A spotlight shows each new trophy, still under its sheet. Stand in front of it and hold **E** to pull the sheet. Look at a trophy to see who did it, on which level and when. A covered one tells you how to earn it.
+4. Hold **E** on the lit door to go back to the shop.
+
+The room shows the host's trophies. What you are carrying stays in the shop.
+
+<details>
+<summary>The 26 trophies (spoilers)</summary>
+
+**Hall of fame**
+
+| Trophy | How |
+|---|---|
+| First Blood | Kill a monster |
+| Hunter | Kill 25 monsters, all runs together |
+| Mint Condition | Extract a valuable that hasn't lost a dollar (record) |
+| Big Haul | Most money extracted in one level (record) |
+| Clean Shift | Complete a level without a death |
+| Deepest Yet | Deepest level reached, from level 2 (record) |
+| Last One Standing | Complete a level with one survivor, in a crew of two or more |
+| The Crown | Take the crown in the arena after a lost run |
+| Full Wardrobe | Most cosmetics unlocked by one player, from 25 (record) |
+| One in a Million | Own an ultra rare cosmetic, the orange kind |
+
+**Wall of shame**
+
+| Trophy | How |
+|---|---|
+| Expensive Oops | Most expensive valuable broken (record) |
+| Frequent Dier | Player with the most deaths, from 5 (all runs together) |
+| Gravity | Longest fatal fall (record) |
+| Friendly Fire | Kill a teammate |
+| Express Exit | Fastest death, within two minutes of a level's start (record) |
+| Fired on Day One | Lose the run on level 1 |
+| Bad Beat | Biggest loss on one blackjack hand (record), with Casino Heist |
+
+**Guest exhibits**, one for each of these mods
+
+| Trophy | Mod | How |
+|---|---|---|
+| The House Loses | Casino Heist | Beat the dealer five times in a row |
+| Soft Touch | Safe Cracking | Open a safe without one wrong number |
+| Back from the Dead | Death Lottery | Win the resurrection |
+| Party Pooper | Bouncy Castle | Let a castle burst for good |
+| Exact Change | Vending Machines | Buy 10 things, all runs together |
+| Dinner Bell | Monster Bait | Kill a monster lured by a bait |
+| Bad Idea | Cursed Valuables | Extract a cursed object |
+| Overachiever | Taxman Contracts | Complete three contracts in one level |
+| Regular Customer | Black Market | Buy something from the vendor |
+
+None of these mods is required. A trophy already won stays in the room if you remove its mod.
+
+</details>
+
+<details>
+<summary>Your save file: where it is, backups, moving to another PC</summary>
+
+The trophies are in one file, outside your mod manager:
+
+`%USERPROFILE%\AppData\LocalLow\semiwork\REPO\Sokenzane\TrophyRoom\trophies.json`
+
+- All your profiles and modpacks share it. Removing the mod doesn't touch it.
+- To move it to another PC, close the game and copy the `TrophyRoom` folder to the same place there.
+- `trophies.json.bak` is the version before the last change. `backups` holds one copy for each of the last five days you won something.
+- If the file gets damaged, the mod puts it aside, restores the newest good copy and tells you in the room.
+- To start over, close the game and delete the `TrophyRoom` folder.
+- If you want a room for each profile, turn on `SeparateRoomPerProfile`. The shared collection stays where it is.
+
+</details>
+
+<details>
+<summary>In a group: who gets what</summary>
+
+- The host's game decides what counts. If the host doesn't have the mod, there is no poster and nothing is recorded.
+- Each player in the lobby who has the mod gets the feat in their own file, with the name of the player who did it. If they host later, it is in their room.
+- Someone who joins late gets what happens after they join.
+- The cause of a death is known only by the game of the player who died. Gravity and Friendly Fire need that player to have the mod.
+- If nobody can tell who did it, the plaque says "The crew".
+
+</details>
+
+## Installation
+
+Use a mod manager (r2modman, Thunderstore Mod Manager): it also installs BepInEx. By hand, copy `TrophyRoom.dll` into `BepInEx/plugins/`.
+
+## Configuration
+
+All settings are in the BepInEx config (REPOConfig shows them in game).
+
+<details>
+<summary>All settings</summary>
+
+| Section | Settings |
+|---|---|
+| General | Language (English), Enabled, Messages, Volume (60%), MusicVolume (35%) |
+| Room | SeparateRoomPerProfile (off), WallOfShame, UnveilingAnimation |
+| Developer | DevMenuEnabled (off), DevMenuKey (Pause) |
+
+With `WallOfShame` off, the wall is hidden on your screen but still records everything.
+
+</details>
+
+<details>
+<summary>Language: English and French</summary>
+
+Set `Language` in the "1. General" section to `English` (default), `French` or `Auto`. `Auto` follows the game's own language setting. Each player picks their own, and the plaques follow.
+
+</details>
+
+<details>
+<summary>Test menu (off by default)</summary>
+
+Turn on `DevMenuEnabled` and press Pause, or open it from the Sokenzane Dev Hub (F9). In the shop it can take you to the poster, peel it, put it back, move it, and show the room with every trophy won. These previews are never saved.
+
+</details>
+
+<details>
+<summary>For mod authors</summary>
+
+`TrophyRoom.TrophyRoomApi.Report(string id, string steamId, float value)` records one of the trophies above. Call it on the host, through reflection. The ids are in [src/Catalog.cs](https://github.com/Sokenzane/REPO-TrophyRoom/blob/main/src/Catalog.cs).
+
+</details>
+
+## AI disclosure
+
+This mod was made with generative AI. Anthropic's Claude wrote the code and texts, and made the design document and the icon. The 3D was made by OpenAI GPT-6.3 Astra. Sokenzane designed, directed and tested the mod.
+
+## Source and license
+
+Source code: [github.com/Sokenzane/REPO-TrophyRoom](https://github.com/Sokenzane/REPO-TrophyRoom). MIT license. Made by Sokenzane.
