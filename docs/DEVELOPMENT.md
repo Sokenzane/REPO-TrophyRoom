@@ -18,6 +18,7 @@
 | `Links.cs` | Everything about the other Sokenzane mods |
 | `Manager.cs`, `Net.cs` | Save timing, shop visit, poster, trips to the room, events |
 | `Entrance.cs`, `Depth.cs` | Poster, hole and broken edge; the tunnel's fake depth (compiled by the tests) |
+| `Beacon.cs`, `Aura.cs`, `Guide.cs`, `Trail.cs`, `Spotlight.cs` | A trophy is waiting: rays behind the poster and searchlights in the hole, lights in the floor and their way (compiled by the tests), projector over the sheet |
 | `Room.cs`, `Model.cs`, `Cloth.cs`, `Placement.cs`, `Travel.cs` | Room, assets, choice of the wall, moving the player |
 | `Hud.cs`, `Display.cs` | Screen. `Hud.cs` is the same file in every Sokenzane mod |
 | `Sound.cs`, `Music.cs`, `DevMenu.cs`, `DevPanel.cs`, `Lang*.cs` | Sounds, room music, test menu, texts |
@@ -26,7 +27,9 @@
 
 The room is built on every machine with the mod, 42 m under the poster. The host picks the wall, waits up to 6 s for Casino Heist's hatch and keeps 3 m from it and from Black Market's vendor. Only colliders the game tags "Wall" count (fridges and shelves are refused), reachable on foot from the truck without the keycard. The truck's shutter is closed when the shop loads: moving parts are refused too, and a poster whose wall has gone is placed again.
 
-The poster hangs on one matter from its foot to its top. The shop's own walls (material `Shop Wall`) are wooden boards up to 1.55 m and plaster above: the poster is 70% of its size there and stays within the boards. On plain concrete, tiles, brick and attic planks (`Placement.Suits`) it has its full size. Every wall seen from inside the shop is walked every 20 cm. Windows are refused; then each spot gets a cost: things covered, a window close by, little room in front. The poster picks one of the cheapest at random. If no wall fits, a standing sign is used.
+While a trophy waits, `Room.dim` lowers the house lights (lamps, and the glow of the walls through `Model.House`). Each corner where something waits (`Room.turns`: great hall, shame room or a mod's alcove) stays lit and swells in turn, in the order one meets them from the door (`Trail.Turn`). The lights in the floor show the way to the first one only.
+
+The poster hangs on one matter from its foot to its top. The shop's own walls (material `Shop Wall`) are wooden boards up to 1.55 m and plaster above: the poster is 70% of its size there and stays within the boards. On plain concrete, tiles, brick and attic planks (`Placement.Suits`) it has its full size. Every wall seen from inside the shop is walked every 20 cm. Windows are refused; then each spot gets a cost: things covered, a window close by, little room in front. The poster picks one of the cheapest at random. The floor in front must be solid, but one edge may lie on a closed trapdoor (module "Bunker 2" hides `Shop Hatch` between its soda machine and the corner, and its lid is on the layer `PhysGrabObjectHinge`). If no wall fits, a standing sign is used, and the log says how many places each rule refused.
 A blocked poster moves after 6 s if nobody has touched it. The host sees who is in the room from the players' positions, so entering needs no message.
 
 The game's walls can't be cut. `Depth.cs` takes the tunnel's real mesh (3.4 m deep, lighting baked in `entrance_tunnel.png`), keeps what the camera sees through the opening and moves each point along its line of sight into a slice 16 to 26 mm in front of the wall, on every frame. An invisible veil with a ragged hole in it, drawn between the wall and the tunnel (render queues 2501 and 2502), only writes depth: the tunnel shows in the hole and nowhere else. The broken edge (`RimWood` or `RimStone`) appears when the poster is peeled. Perspective, parallax and occlusion are those of a real tunnel. `Tests` compares both along 1050 lines of sight.
@@ -35,7 +38,11 @@ To rebuild the way in: `poster.py font.ttf en|fr`, `paper.py` (the paper's fall,
 
 Sounds and music are computed, except two: the poster and the crawl through the hole are real recordings, cut and laid on the paper's movement by `tools/sound/wayin.py`. All are CC0: `cloth1` and `cloth3` from [Kenney's RPG Audio](https://kenney.nl/assets/rpg-audio), the pages and paper from OpenGameArt authors through the [game-sound-effects](https://www.npmjs.com/package/game-sound-effects) package.
 
-`assets/places.csv` gives every position. The code has no list of its own: a trophy without a place or a model is only logged.
+`assets/places.csv` gives the position of every trophy, `assets/layout.csv` every wall, lamp and alcove. Both are written by `hall.py`, and the code has no list of its own: a trophy without a place or a model is only logged.
+
+The building is cut in pieces (`Room`, `RoomShame`, `Corridor`, `Alcove0` to `Alcove9`, and the same for the wallpapers), so that few lamps touch each one. Wallpapers and signs are a second texture, `room_papers.jpg`, drawn by `gallery_paint.py`.
+
+To add a mod: a line at the end of `MODS` in `gallery_paint.py` and a motif, its trophies in `INSIDE` and an emblem in `hall.py`, its GUID at the end of `Catalog.Mods`, its accent in `Room.cs`. The gallery grows by one bay for every two mods. Then `gallery_paint.py out.png font.ttf`, saved as `room_papers.jpg`, `bake.py` and `verify.py`.
 
 The sheet is a cloth simulation computed once. After changing a trophy's shape, run `tools/blender/bake.py`, then `cloth.py` (numpy, scipy, numba), then `bake_cloth.py`, then `verify.py`, which checks that no frame of the cloth cuts into a trophy.
 
@@ -63,7 +70,7 @@ Unknown trophies and fields are written back untouched. A higher `format` is rea
 
 ## Network
 
-Photon event 174, `object[] { "TrophyRoom/4", operation, payload }`. Payloads contain only arrays of basic types. Feats, room and unveiling are accepted from the host only. Anyone can ask the host to pull the sheet of a new trophy (the host checks that it is won and still covered) or to peel the poster; the room's snapshot then says it is open.
+Photon event 174, `object[] { "TrophyRoom/6", operation, payload }`. Payloads contain only arrays of basic types. Feats, room and unveiling are accepted from the host only. Anyone can ask the host to pull the sheet of a new trophy (the host checks that it is won and still covered) or to peel the poster; the room's snapshot then says it is open.
 
 ## Other mods
 

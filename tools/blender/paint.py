@@ -16,6 +16,9 @@ labels='coin timer skull rip one queen king ace dial roulette vend contract box 
 
 
 def uv(name,u,v):
+    if ':' in name:
+        from gallery_paint import cell
+        return cell(name,u,v)
     if name in palette:
         i=list(palette).index(name)
         return ((i%8+.08+.84*u)/8,1-(i//8+.12+.76*v)/16)

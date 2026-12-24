@@ -1,4 +1,4 @@
-"""Cycles inspection of the shipped streams. --draft writes smaller shots under _tmp."""
+"""Cycles inspection of the shipped trophies and sheet. --draft writes smaller shots under _tmp. The rooms are in render_gallery.py."""
 import sys
 import bpy
 import numpy as np
@@ -205,48 +205,18 @@ def awards():
         x=w*(.5+(i%6-2.5)*.60/3.725)
         y=h*(.216+.1855*(i//6))
         write(im,x,y,key,w*.014)
-    write(im,w*.70,h*.876,'TROPHY ROOM',w*.026,'#e1c08a','impact')
-    write(im,w*.70,h*.927,'26  /  EXHIBITS',w*.014,'#dfd2b9')
+    write(im,w*.90,h*.855,'TROPHY ROOM',w*.024,'#e1c08a','impact')
+    write(im,w*.90,h*.885,str(len(IDS))+'  /  EXHIBITS',w*.014,'#dfd2b9')
     im.save(path)
 
 
 if not requested or 'trophies' in requested: awards()
 
 
-from hall import LAMPS,TUBES
-
-
-def stage(name):
-    start()
-    sc.world.color=(.02,)*3
-    for part in ('Room','Lamps','ShameTube','Exit'): put(part)
-    for i,row in enumerate(csv.DictReader((ROOT/'assets/places.csv').read_text().splitlines())):
-        x,z,y,yaw,top=[float(row[k]) for k in ('x','y','z','yaw','topY')]
-        put(row['node'],(x,y,z),yaw)
-        new=name=='new' and row['id'] in ('deepest','friendly_fire')
-        if new: beam(x,y,yaw,top,shots[name][0])
-        won=not new and (name!='new' or row['id'] in ('first_blood','mint','day_one','hunter')) and name!='room-veiled' and (name!='room-half' or (i*7%len(IDS))<12)
-        put(row['id'] if won else 'Sheet',(x,y,top),yaw)
-        if won and name=='room-half': put('SheetFallen',(x,y,top),yaw)
-        if won:
-            light((x,y,2.4),10,(1,.84,.64),.33,(x,y,1.08),45)
-    dim=.6 if name=='new' else 1
-    for x,y in LAMPS:
-        light((x,y,2.93),(99 if x<0 else 77)*dim,WARM,1.1,(x,y,0))
-        light((x,y,2.83),32,WARM,2,(x,y,4.1))
-    for x,y in TUBES:
-        light((x,y+.32,2.45),59,COOL,1.43,(x,-4.73,1.24))
-    for x in (-3.81,1.83):
-        light((x,0,2.91),143*dim,(1,.82,.59),3,(x,0,1.26))
-    light((-1.05,4.46,2.45),32,WARM,.79,(-1.05,4.8,1))
-    light((-2.13,-3.22,2.97),17,WARM,.51,(-2.16,-4.96,2.85),58)
-    if name=='walk': figure(-.09,-1.34)
-
-
-def beam(x,y,yaw,top,eye):
+def beam(x,y,yaw,top,eye,ceiling=3.8):
     """The projector of Spotlight.cs over a new trophy: same places, same strip of light facing the eye."""
     a=radians(yaw)
-    lamp=Vector((x+sin(a)*.62,y+cos(a)*.62,3.36))
+    lamp=Vector((x+sin(a)*.62,y+cos(a)*.62,ceiling-.44))
     d=Vector((x,y,top+.16))-lamp
     length=d.length+.5
     d.normalize()
@@ -305,15 +275,4 @@ def unveil():
     shoot('sheet',(-1.2,11,3.1),(0,.3,.86),45,2400,800,9.9)
 
 
-wide=((-1.18,4.54,2.34),(.41,-1.77,1.27),12.4)
-shots={key:wide for key in ('room-veiled','room-won','room-half')}
-shots.update(walk=((-1.44,2.84,1.62),(-1.18,-1.89,1.34),22),
-             shame=((-2.17,-3.18,1.72),(-2.17,-4.6,1.54),14.7),
-             guests=((4.33,4.56,1.64),(4.43,-1.62,1.21),16),
-             new=((-.9,2.75,1.66),(-1.35,-2.6,1.62),21),
-             exit=((-2.14,-.94,1.62),(-.57,4.48,1.48),20))
 if not requested or 'sheet' in requested: unveil()
-for name,shot in shots.items():
-    if not requested or name in requested:
-        stage(name)
-        shoot(name,*shot,1584,922 if name!='shame' else 610,8.48 if name=='shame' else 0)

@@ -1,6 +1,20 @@
 # Changelog
 
-[1.0.0](#100---2026-12-24)
+[1.1.0](#110---2026-12-24) · [1.0.0](#100---2026-12-24)
+
+## [1.1.0] - 2026-12-24
+
+### Added
+
+- A bigger, tidier trophy room. The great hall keeps the 10 trophies of the base game, the wall of shame has a room of its own, and a gallery gives each Sokenzane mod an alcove with its own colours. The alcove of a mod you don't have stays dark, and says what unlocks it.
+- When a trophy is waiting under its sheet, thin golden rays shine from behind the poster. Once the poster is off, searchlights sweep the end of the hole. In the room, the house lights go down and only the corners where something waits stay lit. Several at once light up in turn, starting from the door, and small lights in the floor lead to the first one, then the next.
+- Three trophies for [Company Pet](https://thunderstore.io/c/repo/p/Sokenzane/CompanyPet/): Good Boy (the dog brings back 25 objects), Dog Ate the Quota (a starving dog bites an object) and, in the shame room, Starved to Death.
+
+### Fixed
+
+- The poster finds a wall in a shop layout where it was replaced by the floor sign, although there was room for it.
+
+Everyone in the lobby needs 1.1.0 to see the room.
 
 ## [1.0.0] - 2026-12-24
 

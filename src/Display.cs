@@ -79,7 +79,7 @@ namespace TrophyRoom
             hud.Text(name, 0, y, 32, Hud.Ink);
             hud.Text(Hud.Plain(text), 0, y -= 31, Hud.Small, Hud.Ink);
             hud.Text(Hud.Plain(last), 0, y -= 27, Hud.Note, Hud.Dim);
-            if (!m.HasMod(t)) hud.Text(Lang.Mod(t.ModGuid) + Lang.T(" is not installed", " n'est pas installé"), 0, y - 27, Hud.Note, Hud.Low);
+            if (!m.HasMod(t)) hud.Text(Lang.T("Unlocked with ", "À débloquer avec ") + Lang.Mod(t.ModGuid), 0, y - 27, Hud.Note, Hud.Low);
         }
 
         static void Toast()

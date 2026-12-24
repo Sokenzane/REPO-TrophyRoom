@@ -2,8 +2,9 @@
 from model import *
 
 IDS="""first_blood hunter mint big_haul clean_shift deepest last_standing crown wardrobe ultra_rare
-expensive_oops most_deaths gravity friendly_fire fast_exit day_one bad_beat
-house_loses soft_touch jackpot party_pooper exact_change dinner_bell bad_idea overachiever regular_customer""".split()
+expensive_oops most_deaths gravity friendly_fire fast_exit day_one bad_beat starved
+house_loses soft_touch jackpot party_pooper exact_change dinner_bell bad_idea overachiever regular_customer
+good_boy ate_the_quota""".split()
 
 
 def base():
@@ -196,6 +197,37 @@ def shame(key):
         cyl((75,85,16),26,2,'cream',12)
         for i in range(6):
             with at((75,85,9),i*60): rect((31,0,0),(13,11,16),'cream')
+    if key=='starved':
+        # On its back beside a bowl nobody filled.
+        with at((46,-24,0),-10,Z,(.9,.95,1)):
+            ball((0,0,72),(112,74,66),'orange',12,6)
+            ball((0,8,118),(74,46,26),'cream',8,3)
+            for sx in (-1,1):
+                for sy in (-1,1):
+                    with at((sx*66,sy*34,104),sx*(9+5*sy),Y):
+                        rod((0,0,0),(0,0,118),15,'orange',6)
+                        ball((0,0,128),(19,25,17),'cream',6,3)
+            cyl((-106,0,74),46,20,'red',10)
+            ball((-168,4,66),(70,66,58),'orange',10,5)
+            ball((-196,58,60),(36,44,28),'cream',7,3)
+            ball((-206,100,64),14,'ink',7,3)
+            for s in (-1,1):
+                with at((-158+s*30,60,96),0,X):
+                    ball((0,-6,0),(25,18,25),'cream',7,3)
+                    for a in (-45,45):
+                        with at((0,14,0),a,Y): rect((0,0,0),(8,6,36),'ink')
+                with at((-226,s*40-4,60),-70+s*14,Y): cut([(-20,0),(-24,46),(0,80),(24,48),(20,0)],0,13,'teal' if s>0 else 'orange')
+            tube([(104,0,60),(136,0,40),(168,6,14)],9,'steel',5,Y)
+            ball((176,8,16),17,'ink',6,3)
+        # The bowl, licked clean, and the spider that moved in.
+        with at((88,96,0),0):
+            loft((0,0,0),[(0,0),(62,0),(64,8),(52,44),(46,44),(41,14),(0,12)],['steel','steel','steel','cream','steel','steel','steel'],10)
+            for a in range(0,180,60):
+                with at((0,0,41),a): rod((-46,0,0),(46,0,0),1.6,'cream',4)
+            ball((12,6,46),9,'ink',5,3)
+        # A little flag to give up with.
+        rod((150,-70,0),(150,-70,300),7,'wood')
+        cut([(150,300),(150,236),(68,246),(86,270),(68,292)],-70,6,'cream')
     if key=='expensive_oops':
         profile=[(0,0),(83,0),(93,23),(59,48),(135,112),(161,195),(127,264),
                  (55,320),(55,362),(92,381),(93,398),(75,397),(37,363),(0,281)]
@@ -357,6 +389,53 @@ def guests(key):
         rect((0,105,46),(247,102,92),'oak',6)
         for x in (-90,90): rect((x,106,47),(21,108,98),'brass')
         coin((0,153,76),49)
+    if key=='good_boy':
+        # A robot dog sitting to attention, an ear short.
+        with at((0,0,0),24):
+            for s in (-1,1):
+                ball((s*72,-58,62),(46,72,62),'orange',8,4)
+                ball((s*78,22,17),(27,45,18),'cream',7,3)
+                rod((s*46,62,14),(s*42,44,176),19,'orange',8)
+                ball((s*47,76,16),(27,40,17),'cream',7,3)
+                rod((s*46,64,54),(s*45,58,92),21,'red',8)
+            with at((0,0,116),24,X): ball((0,0,18),(79,70,122),'orange',12,6)
+            ball((0,60,150),(48,26,66),'cream',7,3)
+            cyl((0,30,214),60,20,'red',12)
+            wheel((0,97,205),24,10,'gold',10)
+            ball((0,40,292),(82,84,70),'orange',12,6)
+            ball((0,124,266),(48,62,34),'orange',9,4)
+            ball((0,122,246),(46,54,20),'cream',9,3)
+            ball((0,186,280),17,'ink',7,3)
+            for s in (-1,1):
+                ball((s*36,84,340),(31,28,33),'cream',7,3)
+                ball((s*33,110,344),12,'ink',6,3)
+            with at((62,4,350),-20,Y): cut([(-22,0),(-28,58),(0,98),(27,60),(22,0)],0,15,'teal')
+            with at((-64,4,342),58,Y): cut([(-22,0),(-28,58),(0,92),(27,60),(22,0)],0,15,'orange')
+            tube([(0,-108,60),(0,-150,96),(0,-158,150)],10,'steel',6,X)
+            ball((0,-158,172),25,'mint',8,4)
+    if key=='ate_the_quota':
+        # An empty bowl and what is left of the money.
+        loft((-24,14,0),[(0,0),(122,0),(122,12),(98,88),(88,88),(80,30),(0,28)],['red','red','red','cream','steel','steel','steel'],16)
+        rect((-24,14+112,46),(76,9,13),'cream')
+        with at((-34,6,52),28,X):
+            rod((-70,0,20),(70,0,20),12,'bone')
+            for s in (-1,1):
+                for i in (-1,1): ball((s*74,0,20+i*13),17,'bone',6,3)
+        with at((66,-40,196),-16,Y):
+            # The bites are cut out of the coin's edge.
+            edge=[]
+            for i in range(40):
+                a=tau*i/40
+                r=132
+                for c in (.55,1.25,5.6):
+                    d=abs((a-c+pi)%tau-pi)
+                    if d<.34: r=min(r,132-46*sqrt(max(0,1-(d/.34)**2)))
+                edge.append((r*cos(a),r*sin(a)))
+            cut(edge,0,30,'gold')
+            panel(0,15.6,-6,120,120,'coin')
+        rect((66,-40,40),(70,60,80),'wood',6)
+        for x,y,a in ((120,96,20),(150,40,-40),(92,130,70)):
+            with at((x,y,7),a): cut([(-16,-7),(-4,12),(17,2),(6,-12)],0,9,'gold')
 
 
 def disc(x,y,z,r,c):
@@ -375,7 +454,7 @@ def build():
         with at(scale=(.001,)*3):
             base()
             with at((0,0,50)):
-                (fame if i<10 else shame if i<17 else guests)(key)
+                (fame if i<10 else shame if i<18 else guests)(key)
         # Fill the stand: about a fifth bigger, but no taller than the cloth that hides it.
         mine=[part for part in parts if part[0]==key]
         k=min(1.2,.548/max(part[1][:,2].max() for part in mine))

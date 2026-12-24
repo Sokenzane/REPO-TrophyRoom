@@ -8,10 +8,11 @@
     <BepInExCoreDir Condition="'$(BepInExCoreDir)' == ''">$(APPDATA)\r2modmanPlus-local\REPO\profiles\Taxman Dev\BepInEx\core</BepInExCoreDir>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../src/Catalog.cs;../src/Collection.cs;../src/SaveFile.cs;../src/Wire.cs;../src/Depth.cs" LinkBase="src" />
+    <Compile Include="../src/Catalog.cs;../src/Collection.cs;../src/SaveFile.cs;../src/Wire.cs;../src/Depth.cs;../src/Trail.cs" LinkBase="src" />
     <Reference Include="UnityEngine.CoreModule" HintPath="$(REPOManagedDir)\UnityEngine.CoreModule.dll" />
     <Reference Include="Newtonsoft.Json" HintPath="$(REPOManagedDir)\Newtonsoft.Json.dll" />
     <Reference Include="Mono.Cecil" HintPath="$(BepInExCoreDir)\Mono.Cecil.dll" />
+    <None Include="../assets/places.csv;../assets/layout.csv" LinkBase="" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../assets/entrance_mesh.bin.gz" Link="entrance_mesh.bin.gz" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

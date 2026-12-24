@@ -27,9 +27,10 @@ namespace TrophyRoom
     {
         internal const string Casino = "Sokenzane.CasinoHeist", Safes = "Sokenzane.SafeCracking", Lottery = "Sokenzane.DeathLottery",
             Castle = "Sokenzane.BouncyCastle", Vending = "Sokenzane.VendingMachines", Bait = "Sokenzane.MonsterBait",
-            Cursed = "Sokenzane.CursedValuables", Taxman = "Sokenzane.TaxmanContracts", Market = "Sokenzane.BlackMarket";
+            Cursed = "Sokenzane.CursedValuables", Taxman = "Sokenzane.TaxmanContracts", Market = "Sokenzane.BlackMarket", Pet = "Sokenzane.CompanyPet";
 
-        internal static readonly string[] Mods = { Casino, Safes, Lottery, Castle, Vending, Bait, Cursed, Taxman, Market };
+        /// <summary>In the order of their alcoves: a new mod goes at the end, here and in tools/blender/gallery_paint.py.</summary>
+        internal static readonly string[] Mods = { Casino, Safes, Lottery, Castle, Vending, Bait, Cursed, Taxman, Market, Pet };
 
         internal static readonly Trophy[] All =
         {
@@ -51,6 +52,7 @@ namespace TrophyRoom
             new Trophy { Id = "fast_exit", Section = Section.Shame, Kind = Kind.Lowest, Unit = Unit.Seconds, Limit = 120 },
             new Trophy { Id = "day_one", Section = Section.Shame, Kind = Kind.First, Repeats = true },
             new Trophy { Id = "bad_beat", Section = Section.Shame, Kind = Kind.Highest, Unit = Unit.Dollars, ModGuid = Casino },
+            new Trophy { Id = "starved", Section = Section.Shame, Kind = Kind.First, Repeats = true, ModGuid = Pet },
 
             new Trophy { Id = "house_loses", Section = Section.Guest, Kind = Kind.First, Repeats = true, ModGuid = Casino },
             new Trophy { Id = "soft_touch", Section = Section.Guest, Kind = Kind.First, Repeats = true, ModGuid = Safes },
@@ -61,6 +63,8 @@ namespace TrophyRoom
             new Trophy { Id = "bad_idea", Section = Section.Guest, Kind = Kind.First, Repeats = true, ModGuid = Cursed },
             new Trophy { Id = "overachiever", Section = Section.Guest, Kind = Kind.First, Repeats = true, ModGuid = Taxman },
             new Trophy { Id = "regular_customer", Section = Section.Guest, Kind = Kind.First, ModGuid = Market },
+            new Trophy { Id = "good_boy", Section = Section.Guest, Kind = Kind.Counter, Goal = 25, Unit = Unit.Times, ModGuid = Pet },
+            new Trophy { Id = "ate_the_quota", Section = Section.Guest, Kind = Kind.First, Repeats = true, ModGuid = Pet },
         };
 
         static readonly Dictionary<string, Trophy> byId = All.ToDictionary(t => t.Id, StringComparer.Ordinal);

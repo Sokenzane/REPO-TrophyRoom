@@ -23,6 +23,7 @@ namespace TrophyRoom
 
         // ---- Shared by every visit ----
 
+        static readonly Color Paper = new Color(.14f, .13f, .115f);
         static Vector3[][] frames;
         static float length;
         static int rate;
@@ -35,7 +36,7 @@ namespace TrophyRoom
         static int[] deepTriangles;
         static float deepest;
 
-        static Texture2D Picture(string name)
+        internal static Texture2D Picture(string name)
         {
             using (var s = Model.Stream(name))
             using (var m = new MemoryStream())
@@ -71,7 +72,7 @@ namespace TrophyRoom
             tunnelMaterial.renderQueue = 2502;
             english = Picture("poster_en.png");
             french = Picture("poster_fr.png");
-            paperMaterial = make(english, new Color(.14f, .13f, .115f), .06f);
+            paperMaterial = make(english, Paper, .06f);
             using (var r = new BinaryReader(new GZipStream(Model.Stream("entrance_paper.bin.gz"), CompressionMode.Decompress)))
             {
                 if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "BMP1") throw new InvalidDataException("paper");
@@ -129,6 +130,7 @@ namespace TrophyRoom
         readonly List<Vector2> uvs = new List<Vector2>();
         readonly List<int> order = new List<int>();
         readonly List<Vector3> facing = new List<Vector3>();
+        readonly Beacon beacon;
         Vector3 lastEye;
         float opened = -1;
         bool settled;
@@ -169,6 +171,7 @@ namespace TrophyRoom
             glow.color = new Color(1, .66f, .32f);
             glow.shadows = LightShadows.None;
             glow.intensity = 0;
+            beacon = new Beacon(root);
             if (open) { opened = Time.time - 60; settled = true; }
             Camera.onPreCull += Flatten;
         }
@@ -191,17 +194,23 @@ namespace TrophyRoom
             Sound.Play(Cue.Peel, root.TransformPoint(new Vector3(0, 1.4f, .2f)));
         }
 
-        internal void Tick()
+        /// <summary>waiting: trophies nobody has uncovered yet.</summary>
+        internal void Tick(int waiting)
         {
+            beacon.Tick(waiting, Open);
+            // The paper is thin: a little of the light comes through.
+            float through = Open ? 0 : .25f * beacon.Level + .75f * beacon.Pulse;
+            paperMaterial.SetColor("_EmissionColor", Color.Lerp(Paper, new Color(.42f, .31f, .16f), through));
             var art = Lang.French ? french : english;
             if (paperMaterial.mainTexture != art)
             {
                 paperMaterial.mainTexture = art;
                 paperMaterial.SetTexture("_EmissionMap", art);
             }
+            glow.intensity = .55f * beacon.Pulse;
             if (!Open) return;
             float t = Time.time - opened;
-            glow.intensity = 1.1f * Mathf.SmoothStep(0, 1, t / Free);
+            glow.intensity = (1.1f + .5f * beacon.Level) * Mathf.SmoothStep(0, 1, t / Free);
             if (settled) return;
             Pose(t);
             paper.RecalculateNormals();
@@ -226,6 +235,7 @@ namespace TrophyRoom
             var eye = root.InverseTransformPoint(cam.transform.position);
             bool visible = eye.z > Depth.Front + .03f && eye.sqrMagnitude < Seen * Seen;
             if (hole.enabled != visible) { hole.enabled = visible; lastEye = Vector3.positiveInfinity; }
+            beacon.Draw(visible, eye, deepest);
             if (!visible || (eye - lastEye).sqrMagnitude < 1e-8f) return;
             lastEye = eye;
             Depth.Flatten(deepPoints, deepUv, deepTriangles, deepest, eye, points, uvs);
@@ -240,6 +250,7 @@ namespace TrophyRoom
         internal void Dispose()
         {
             Camera.onPreCull -= Flatten;
+            beacon.Dispose();
             if (paper) Object.Destroy(paper);
             if (tunnel) Object.Destroy(tunnel);
         }

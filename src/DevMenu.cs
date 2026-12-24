@@ -9,7 +9,7 @@ namespace TrophyRoom
     {
         internal static DevMenu Instance;
         internal bool IsOpen;
-        const int Count = 11;
+        const int Count = 12;
         readonly DevPanel.Row[] rows = new DevPanel.Row[Count];
         readonly string[] info = new string[4];
         int choice, trophy;
@@ -31,6 +31,7 @@ namespace TrophyRoom
             7 => T("Preview: none won", "Aperçu : rien gagné"),
             8 => T("Preview: random", "Aperçu : au hasard"),
             9 => T("Preview as a new trophy", "Aperçu en nouveau trophée"),
+            10 => T("Preview without the other mods", "Aperçu sans les autres mods"),
             _ => T("Back to the real trophies", "Revenir aux vrais trophées")
         };
 
@@ -64,7 +65,8 @@ namespace TrophyRoom
                 case 7: m.SetPreview(Preview.Nothing); break;
                 case 8: m.SetPreview(Preview.Random); break;
                 case 9: m.SetPreview(Preview.One, Catalog.All[trophy].Id); break;
-                default: m.SetPreview(Preview.None); break;
+                case 10: m.Alone = !m.Alone; m.SetPreview(m.Alone ? Preview.Nothing : Preview.None); break;
+                default: m.Alone = false; m.SetPreview(Preview.None); break;
             }
             return Label(choice);
         }

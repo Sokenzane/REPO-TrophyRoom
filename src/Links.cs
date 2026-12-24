@@ -32,6 +32,7 @@ namespace TrophyRoom
             Try(Catalog.Castle, a => CastleLink.Set(a, h));
             Try(Catalog.Vending, VendingLink.Set);
             Try(Catalog.Bait, BaitLink.Set);
+            Try(Catalog.Pet, PetLink.Set);
             Try(Catalog.Cursed, CursedLink.Set);
             Try(Catalog.Taxman, a => TaxmanLink.Set(a, h));
             Try(Catalog.Market, a => MarketLink.Set(a, h));
@@ -228,6 +229,30 @@ namespace TrophyRoom
                 {
                     int now = count();
                     for (int i = last; i < now && i < last + 10; i++) Watch.Emit("exact_change", null);
+                    last = now;
+                });
+            }
+        }
+
+        static class PetLink
+        {
+            internal static void Set(Assembly a)
+            {
+                Count(Call<Func<int>>(a, "CompanyPet.CompanyPetApi", "get_Fetched"), "good_boy");
+                Count(Call<Func<int>>(a, "CompanyPet.CompanyPetApi", "get_Bites"), "ate_the_quota");
+                // Newer than the two others: an older version of the mod keeps those.
+                try { Count(Call<Func<int>>(a, "CompanyPet.CompanyPetApi", "get_Starved"), "starved"); }
+                catch (MissingMemberException) { Plugin.Log.LogInfo("This version of Company Pet can't lose its dog: one trophy stays off."); }
+            }
+
+            /// <summary>These counters start again at 0 in each level.</summary>
+            static void Count(Func<int> read, string trophy)
+            {
+                int last = 0;
+                polls.Add(() =>
+                {
+                    int now = read();
+                    for (int i = last; i < now && i < last + 5; i++) Watch.Emit(trophy, null);
                     last = now;
                 });
             }
