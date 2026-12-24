@@ -10,7 +10,7 @@ namespace TrophyRoom
     internal sealed partial class Manager
     {
         const byte Code = 174;
-        const string Tag = "TrophyRoom/4";
+        const string Tag = "TrophyRoom/6";
         enum Op { Feat, Cause, Hello, Room, Unveil, Cosmetics, Peel }
 
         static bool Online => SemiFunc.IsMultiplayer() && PhotonNetwork.InRoom;

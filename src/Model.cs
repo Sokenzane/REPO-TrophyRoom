@@ -23,12 +23,21 @@ namespace TrophyRoom
         public Vector3 Forward => Rotation * Vector3.forward;
     }
 
+    /// <summary>One line of assets/layout.csv: a wall, a lamp, an alcove. Room coordinates.</summary>
+    internal sealed class Part
+    {
+        public string Kind, Name;
+        public Vector3 At, Size;
+    }
+
     /// <summary>Meshes, texture, places and fonts. Read once, on the first shop visit.</summary>
     internal static class Model
     {
         static readonly Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>();
-        internal static Material Prop, Linen, Walls, Lamp, Tube, Dust;
+        internal static readonly Color WallGlow = new Color(.17f, .145f, .115f), LampGlow = new Color(1, .74f, .4f);
+        internal static Material Prop, Linen, Walls, Lamp, Tube, Dust, Paper;
         internal static readonly List<Place> Places = new List<Place>();
+        internal static readonly List<Part> Layout = new List<Part>();
         static TMP_FontAsset font;
 
         internal static Stream Stream(string name) => typeof(Plugin).Assembly.GetManifestResourceStream("TrophyRoom." + name) ?? throw new FileNotFoundException(name);
@@ -54,7 +63,7 @@ namespace TrophyRoom
             }
             ReadMeshes("room_mesh");
             ReadMeshes("entrance_mesh");
-            if (Places.Count == 0) ReadPlaces();
+            if (Places.Count == 0) { ReadPlaces(); ReadLayout(); }
 
             Cloth.Load(Stream("room_cloth.bin.gz"));
 
@@ -76,15 +85,33 @@ namespace TrophyRoom
                 return m;
             }
             Material Make(Color glow, float gloss) => Skin(tex, glow, gloss);
-            Walls = Make(new Color(.17f, .145f, .115f), .22f);
+            Walls = Make(WallGlow, .22f);
             // The game darkens the picture after the lights: anything past full white ends up flat grey.
-            Lamp = Make(new Color(1, .74f, .4f), .2f);
+            Lamp = Make(LampGlow, .2f);
             Tube = Make(Cold, .2f);
             Lamp.color = Tube.color = new Color(.12f, .12f, .12f);
             Dust = new Material(shader) { color = new Color(.62f, .58f, .5f), hideFlags = HideFlags.HideAndDontSave };
             Linen = Make(new Color(.13f, .115f, .095f), .04f);
             Prop = Make(new Color(.13f, .115f, .095f), .34f);
+            var papers = Entrance.Picture("room_papers.jpg");
+            Paper = Skin(papers, WallGlow, .1f);
             Entrance.Load(Skin);
+        }
+
+        /// <summary>The house lights: 0 for the usual room, 1 when they are down. The walls glow a little by themselves, so the lamps alone don't make it dark.</summary>
+        internal static void House(float down)
+        {
+            var (tone, glow) = HouseWalls(down);
+            Walls.color = Paper.color = tone;
+            Walls.SetColor("_EmissionColor", glow);
+            Paper.SetColor("_EmissionColor", glow);
+            Lamp.SetColor("_EmissionColor", LampGlow * (1 - .72f * down));
+        }
+
+        internal static (Color tone, Color glow) HouseWalls(float down)
+        {
+            float t = 1 - .45f * down;
+            return (new Color(t, t, t), WallGlow * (1 - .8f * down));
         }
 
         static void ReadMeshes(string file)
@@ -105,6 +132,21 @@ namespace TrophyRoom
                     for (int j = 0; j < n; j++) { positions[j] = V(); normals[j] = V(); uv[j] = new Vector2(r.ReadSingle(), r.ReadSingle()); }
                     for (int j = 0; j < len; j++) indices[j] = r.ReadInt32();
                     meshes[name] = new Mesh { name = name, hideFlags = HideFlags.HideAndDontSave, vertices = positions, normals = normals, uv = uv, triangles = indices };
+                }
+            }
+        }
+
+        static void ReadLayout()
+        {
+            using (var csv = new StreamReader(Stream("layout.csv")))
+            {
+                csv.ReadLine();
+                while (csv.ReadLine() is string line)
+                {
+                    if (line.Trim() == "") continue;
+                    var s = line.Split(',');
+                    float F(int i) => float.Parse(s[i], CultureInfo.InvariantCulture);
+                    Layout.Add(new Part { Kind = s[0], Name = s[1], At = new Vector3(F(2), F(3), F(4)), Size = new Vector3(F(5), F(6), F(7)) });
                 }
             }
         }

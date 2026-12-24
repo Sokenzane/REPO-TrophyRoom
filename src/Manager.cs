@@ -185,7 +185,7 @@ namespace TrophyRoom
             // Something heavy was put down in front before anyone came: pick another wall.
             // Same if the wall itself is gone.
             bool backed = state.Sign || Placement.Backed(Door, state.Yaw);
-            bool wrong = !backed ? !anyone : !used && !state.Open && !state.Sign && !Placement.Front(Door, state.Yaw) && !SomeoneNear(Door);
+            bool wrong = !backed ? !anyone : !used && !state.Open && !state.Sign && !Placement.Front(Door, state.Yaw, placed: true) && !SomeoneNear(Door);
             blocked = wrong ? blocked + 1 : 0;
             if (blocked >= (backed ? 6 : 2)) blocked = Place(state) ? 0 : -30;
         }
@@ -236,6 +236,7 @@ namespace TrophyRoom
             Inside = moving = used = false;
             blocked = 0;
             preview = Preview.None;
+            Alone = false;
             Display.Clear();
             SaveNow();
         }
@@ -246,7 +247,9 @@ namespace TrophyRoom
         readonly Dictionary<string, Entry> fake = new Dictionary<string, Entry>();
         internal Preview Preview => preview;
 
-        internal bool HasMod(Trophy t) => t.ModGuid == null || (state.Mods >> Array.IndexOf(Catalog.Mods, t.ModGuid) & 1) == 1;
+        /// <summary>Test menu: shows the room as someone without the other mods sees it.</summary>
+        internal bool Alone;
+        internal bool HasMod(Trophy t) => t.ModGuid == null || !Alone && (state.Mods >> Array.IndexOf(Catalog.Mods, t.ModGuid) & 1) == 1;
 
         internal Entry Find(string id)
         {

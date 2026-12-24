@@ -11,6 +11,9 @@ namespace TrophyRoom
         const QueryTriggerInteraction Ignore = QueryTriggerInteraction.Ignore;
         static readonly int Wall = LayerMask.GetMask("Default");
         static readonly int Things = LayerMask.GetMask("Default", "PhysGrabObject", "PhysGrabObjectCart", "PhysGrabObjectHinge", "StaticGrabObject");
+        /// <summary>What a player can stand on: floors, and the shop's closed trapdoors.</summary>
+        static readonly int Ground = LayerMask.GetMask("Default", "PhysGrabObjectHinge");
+        static readonly Dictionary<string, int> refused = new Dictionary<string, int>();
         static Vector3? previous;
 
         /// <summary>A place for the way in.</summary>
@@ -65,6 +68,7 @@ namespace TrophyRoom
                 foreach (var m in r.sharedMaterials)
                     if (m && Suits(m.name, out bool small, out bool boards)) skins.Add((r.bounds, new Spot { Small = small, Boards = boards, Matter = m.name }));
 
+            refused.Clear();
             var walls = new List<Spot>();
             var floors = new List<Spot>();
             var tried = new HashSet<(int, int, int, int)>();
@@ -87,7 +91,8 @@ namespace TrophyRoom
                     {
                         var at = hit.point + right * (along + k * .2f);
                         if (!tried.Add((Mathf.RoundToInt(at.x * 10), Mathf.RoundToInt(floor.point.y * 2), Mathf.RoundToInt(at.z * 10), Mathf.RoundToInt(hit.normal.x)))) continue;
-                        if (Far(at, 2.95f) && Physics.Raycast(at + normal * .5f, -normal, out var h, .6f, Wall, Ignore) && Panel(h, skins, out var found)) walls.Add(found);
+                        if (!Far(at, 2.95f)) Refuse("too close to the truck or a counter");
+                        else if (Physics.Raycast(at + normal * .5f, -normal, out var h, .6f, Wall, Ignore) && Panel(h, skins, out var found)) walls.Add(found);
                     }
                 }
             }
@@ -99,8 +104,10 @@ namespace TrophyRoom
                 near = walls.Where(w => Mathf.Abs(w.Pos.y - start.y) < 1.2f).ToList();
                 open = floors.Where(w => Mathf.Abs(w.Pos.y - start.y) < 1.2f).ToList();
             }
+            int reached = near.Count;
             near = Best(near, renderers);
             sign = near.Count == 0;
+            if (sign) Plugin.Log.LogInfo($"No wall for the poster: {walls.Count} fit, {reached} within reach, none clear of windows. Refused: {(refused.Count == 0 ? "none" : string.Join(", ", refused.OrderByDescending(e => e.Value).Select(e => $"{e.Key} {e.Value}")))}.");
             var options = sign ? open : near;
             spot = default;
             if (options.Count == 0) return false;
@@ -108,6 +115,13 @@ namespace TrophyRoom
             spot = options[Random.Range(0, options.Count)];
             previous = spot.Pos;
             return true;
+        }
+
+        static bool Refuse(string why)
+        {
+            refused.TryGetValue(why, out int n);
+            refused[why] = n + 1;
+            return false;
         }
 
         static float Flat(Vector3 v) => Vector3.ProjectOnPlane(v, Vector3.up).magnitude;
@@ -209,12 +223,12 @@ namespace TrophyRoom
         static bool Panel(RaycastHit hit, List<(Bounds box, Spot look)> skins, out Spot spot)
         {
             spot = default;
-            if (!Upright(hit)) return false;
+            if (!Upright(hit)) return Refuse("not a wall");
             var normal = Vector3.ProjectOnPlane(hit.normal, Vector3.up).normalized;
-            if (!Physics.Raycast(hit.point + normal * .3f, Vector3.down, out var floor, 2, Wall, Ignore) || floor.normal.y < .98f) return false;
+            if (!Physics.Raycast(hit.point + normal * .3f, Vector3.down, out var floor, 2, Wall, Ignore) || floor.normal.y < .98f) return Refuse("no floor");
             var pos = new Vector3(hit.point.x, floor.point.y, hit.point.z);
             var skin = skins.FirstOrDefault(s => { var b = s.box; b.Expand(.05f); return b.Contains(pos + Vector3.up); });
-            if (skin.look.Matter == null) return false;
+            if (skin.look.Matter == null) return Refuse("other material");
             spot = skin.look;
             var right = Vector3.Cross(Vector3.up, normal);
             float k = spot.Scale;
@@ -223,27 +237,35 @@ namespace TrophyRoom
                 foreach (float y in new[] { Entrance.Low, .7f, 1.2f, 1.7f, Entrance.High })
                 {
                     var eye = pos + right * (i * .5f * (Entrance.HalfWidth * k + .02f)) + Vector3.up * (y * k) + normal * .6f;
-                    if (!Physics.Raycast(eye, -normal, out var h, .7f, Wall, Ignore) || !Real(h) || Mathf.Abs(h.distance - .6f) > .012f || Vector3.Dot(h.normal, normal) < .99f) return false;
+                    if (!Physics.Raycast(eye, -normal, out var h, .7f, Wall, Ignore) || !Real(h) || Mathf.Abs(h.distance - .6f) > .012f || Vector3.Dot(h.normal, normal) < .99f) return Refuse("not flat or too narrow");
                     var there = h.point;
                     // The same wall, or its neighbour with the same skin.
-                    if (!close.Any(b => b.Contains(there))) return false;
+                    if (!close.Any(b => b.Contains(there))) return Refuse("two materials");
                 }
             var rot = Quaternion.LookRotation(normal);
             spot.Pos = pos;
             spot.Yaw = rot.eulerAngles.y;
-            if (Physics.CheckBox(pos + normal * .17f + Vector3.up * (k * (Entrance.Low + Entrance.High) / 2), new Vector3(Entrance.HalfWidth * k, 1 * k, .1f), rot, Things, Ignore)) return false;
-            return Front(pos, spot.Yaw);
+            if (Physics.CheckBox(pos + normal * .17f + Vector3.up * (k * (Entrance.Low + Entrance.High) / 2), new Vector3(Entrance.HalfWidth * k, 1 * k, .1f), rot, Things, Ignore)) return Refuse("something on it");
+            return Front(pos, spot.Yaw) || Refuse("no room in front");
         }
 
-        /// <summary>Free, solid floor to stand on in front of the poster.</summary>
-        internal static bool Front(Vector3 pos, float yaw, float depth = .5f)
+        /// <summary>
+        /// Free floor to stand on in front of the poster. One edge may lie on a closed trapdoor: the shop hides one at the foot of a good wall.
+        /// Most of the floor is solid, so nobody falls if the trapdoor opens, and the poster stays when it does (placed).
+        /// </summary>
+        internal static bool Front(Vector3 pos, float yaw, float depth = .5f, bool placed = false)
         {
             var rot = Quaternion.Euler(0, yaw, 0);
             var normal = rot * Vector3.forward;
             if (Physics.CheckBox(pos + normal * (.25f + depth / 2) + Vector3.up * 1.06f, new Vector3(.58f, .92f, depth / 2), rot, Things, Ignore)) return false;
-            for (int i = -1; i <= 1; i++)
-                if (!Physics.Raycast(pos + normal * .5f + rot * Vector3.right * (i * .42f) + Vector3.up * .3f, Vector3.down, out var h, .5f, Wall, Ignore) || Mathf.Abs(h.point.y - pos.y) > .1f) return false;
-            return true;
+            int solid = 0;
+            foreach (float x in new[] { -.42f, -.15f, .15f, .42f })
+            {
+                var eye = pos + normal * .5f + rot * Vector3.right * x + Vector3.up * .3f;
+                if (Physics.Raycast(eye, Vector3.down, out var h, .5f, Wall, Ignore) && Mathf.Abs(h.point.y - pos.y) <= .1f) solid++;
+                else if (!placed && (!Physics.Raycast(eye, Vector3.down, out h, .5f, Ground, Ignore) || Mathf.Abs(h.point.y - pos.y) > .1f)) return false;
+            }
+            return solid >= 3;
         }
 
         static bool Sign(Vector3 p)

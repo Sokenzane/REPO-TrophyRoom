@@ -81,6 +81,9 @@ namespace TrophyRoom
             ["bad_beat"] = new Words("Bad Beat", "Mauvaise pioche",
                 "Biggest loss on one blackjack hand. It was the crew's money.", "Plus grosse perte sur une main de blackjack. C'était l'argent de l'équipe.",
                 "Lose a hand of blackjack in the shop's basement.", "Perdre une main de blackjack au sous-sol du magasin."),
+            ["starved"] = new Words("Starved to Death", "L'a laissé mourir de faim",
+                "Two levels switched off, and still no kibble. The dog is gone.", "Deux niveaux éteint, et toujours pas de croquettes. Le chien est parti.",
+                "Lose your robot dog to hunger, for good.", "Perdre ton chien robot de faim, pour de bon."),
 
             ["house_loses"] = new Words("The House Loses", "La banque saute",
                 "Beat the dealer five times in a row. He checked his sleeves.", "A battu le croupier cinq fois de suite. Il a vérifié ses manches.",
@@ -109,6 +112,12 @@ namespace TrophyRoom
             ["regular_customer"] = new Words("Regular Customer", "Client fidèle",
                 "Bought something with no receipt.", "A acheté quelque chose sans reçu.",
                 "Buy an item from the black market vendor.", "Acheter un objet au vendeur du marché noir."),
+            ["good_boy"] = new Words("Good Boy", "Bon chien",
+                "The dog brought back 25 objects. That's more than some of the crew.", "Le chien a rapporté 25 objets. Plus que certains membres de l'équipe.",
+                "Have your robot dog fetch 25 objects, all runs together.", "Faire rapporter 25 objets par ton chien robot, toutes parties confondues."),
+            ["ate_the_quota"] = new Words("Dog Ate the Quota", "Le chien a mangé le quota",
+                "Nobody fed the dog, so it started on the merchandise.", "Personne n'a nourri le chien, alors il a entamé la marchandise.",
+                "Leave your robot dog starving until it bites an object.", "Laisser ton chien robot affamé jusqu'à ce qu'il morde un objet."),
         };
 
         internal static string Name(string id) => words.TryGetValue(id, out var w) ? T(w.Name, w.NameFr) : id;
@@ -128,6 +137,7 @@ namespace TrophyRoom
                 case Catalog.Casino: return "Casino Heist";
                 case Catalog.Safes: return "Safe Cracking";
                 case Catalog.Lottery: return "Death Lottery";
+                case Catalog.Pet: return "Company Pet";
                 case Catalog.Castle: return "Bouncy Castle";
                 case Catalog.Vending: return "Vending Machines";
                 case Catalog.Bait: return "Monster Bait";

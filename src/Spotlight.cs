@@ -6,7 +6,7 @@ namespace TrophyRoom
     /// <summary>The projector over a new trophy that is still under its sheet: a lamp on the ceiling, its light and the beam one sees in the dusty air.</summary>
     internal sealed class Spotlight
     {
-        const float Height = 3.36f, Ahead = .62f, Angle = 40, Rows = 10;
+        const float Below = .44f, Ahead = .62f, Angle = 40, Rows = 10;
         static readonly Color Warm = new Color(1, .9f, .7f);
         static Material air;
         static Mesh pattern;
@@ -26,9 +26,9 @@ namespace TrophyRoom
         /// <summary>0 when off, 1 when the light is full.</summary>
         internal float Level => level;
 
-        internal Spotlight(Transform exhibit, float top)
+        internal Spotlight(Transform exhibit, float top, float ceiling)
         {
-            var root = Model.Child(exhibit, "Spotlight", new Vector3(0, Height, Ahead));
+            var root = Model.Child(exhibit, "Spotlight", new Vector3(0, ceiling - Below, Ahead));
             rig = root.gameObject;
             lamp = root.position;
             var target = exhibit.position + Vector3.up * (top + .16f);
@@ -97,15 +97,15 @@ namespace TrophyRoom
             return true;
         }
 
-        /// <summary>On in a second, off in three, once the sheet is gone.</summary>
-        internal void Tick(bool on, bool visible, Vector3 eye)
+        /// <summary>On in a second, off in three, once the sheet is gone. It never goes out while it waits, but swells when its turn comes.</summary>
+        internal void Tick(bool on, bool visible, Vector3 eye, float swell)
         {
             level = Mathf.MoveTowards(level, on ? 1 : 0, Time.deltaTime / (on ? 1 : 3));
             if (rig.activeSelf != visible) rig.SetActive(visible);
             if (!visible) return;
             float soft = Mathf.SmoothStep(0, 1, level);
             light.enabled = level > 0;
-            light.intensity = 4.6f * soft;
+            light.intensity = (3.6f + 1.6f * swell) * soft;
             block.SetColor("_EmissionColor", Warm * (.12f + .88f * soft));
             glow.SetPropertyBlock(block);
             if (!beam) return;
@@ -117,7 +117,7 @@ namespace TrophyRoom
             var toward = Vector3.Cross(across, dir);
             if (Vector3.Dot(toward, to) < 0) toward = -toward;
             // Not a wall of fog when one stands in it.
-            float strength = .5f * soft * Mathf.Clamp01((Vector3.Cross(dir, to).magnitude - .35f) / .9f);
+            float strength = (.38f + .24f * swell) * soft * Mathf.Clamp01((Vector3.Cross(dir, to).magnitude - .35f) / .9f);
             for (int i = 0; i <= (int)Rows; i++)
             {
                 float f = i / Rows, along = .1f + (length - .1f) * f, half = .085f + along * .265f;

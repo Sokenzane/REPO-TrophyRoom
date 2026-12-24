@@ -4,7 +4,7 @@
 
 # Trophy Room
 
-Somewhere on a wall of the R.E.P.O. shop hangs an "Employee of the Month" poster. One corner is coming loose. Behind it somebody dug a hole, and at the end of the hole 26 pedestals wait under dusty sheets. Your crew's best moments go on one side. The worst go on the wall of shame, with the name of whoever did it.
+Somewhere on a wall of the R.E.P.O. shop hangs an "Employee of the Month" poster. One corner is coming loose. Behind it somebody dug a hole, and at the end of the hole 29 trophies wait under dusty sheets. Your crew's best moments stand in the great hall. The worst go to the shame room next door, with the name of whoever did it. Past the hall, a gallery has one alcove for each of the other Sokenzane mods.
 
 Trophies give nothing: no money, no bonus. They stay from run to run, so the room fills up over the weeks.
 
@@ -14,13 +14,13 @@ The host needs the mod. Friends who have it too can enter the room, and they kee
 
 1. Play. When someone earns a trophy, a short message says so.
 2. In the shop, find the poster on one of the walls and tap **E** to peel it off. Hold **E** to go through the hole.
-3. A spotlight shows each new trophy, still under its sheet. Stand in front of it and hold **E** to pull the sheet. Look at a trophy to see who did it, on which level and when. A covered one tells you how to earn it.
+3. When a trophy is waiting, golden rays shine from behind the poster and searchlights sweep the end of the hole. Inside, small lights in the floor lead to it. A spotlight shows it, still under its sheet. Stand in front of it and hold **E** to pull the sheet. Look at a trophy to see who did it, on which level and when. A covered one tells you how to earn it.
 4. Hold **E** on the lit door to go back to the shop.
 
 The room shows the host's trophies. What you are carrying stays in the shop.
 
 <details>
-<summary>The 26 trophies (spoilers)</summary>
+<summary>The 29 trophies (spoilers)</summary>
 
 **Hall of fame**
 
@@ -48,8 +48,9 @@ The room shows the host's trophies. What you are carrying stays in the shop.
 | Express Exit | Fastest death, within two minutes of a level's start (record) |
 | Fired on Day One | Lose the run on level 1 |
 | Bad Beat | Biggest loss on one blackjack hand (record), with Casino Heist |
+| Starved to Death | Lose the robot dog to hunger for good, with Company Pet |
 
-**Guest exhibits**, one for each of these mods
+**The gallery**, one alcove for each of these mods
 
 | Trophy | Mod | How |
 |---|---|---|
@@ -62,8 +63,10 @@ The room shows the host's trophies. What you are carrying stays in the shop.
 | Bad Idea | Cursed Valuables | Extract a cursed object |
 | Overachiever | Taxman Contracts | Complete three contracts in one level |
 | Regular Customer | Black Market | Buy something from the vendor |
+| Good Boy | Company Pet | The dog brings back 25 objects, all runs together |
+| Dog Ate the Quota | Company Pet | Let a starving dog bite an object |
 
-None of these mods is required. A trophy already won stays in the room if you remove its mod.
+None of these mods is required, and everyone sees the same room. The alcove of a mod you don't have stays dark behind a rope. A trophy already won stays lit if you remove its mod.
 
 </details>
 
@@ -111,7 +114,7 @@ All settings are in the BepInEx config (REPOConfig shows them in game).
 | Room | SeparateRoomPerProfile (off), WallOfShame, UnveilingAnimation |
 | Developer | DevMenuEnabled (off), DevMenuKey (Pause) |
 
-With `WallOfShame` off, the wall is hidden on your screen but still records everything.
+With `WallOfShame` off, the shame room is boarded up on your screen but still records everything.
 
 </details>
 
@@ -125,7 +128,7 @@ Set `Language` in the "1. General" section to `English` (default), `French` or `
 <details>
 <summary>Test menu (off by default)</summary>
 
-Turn on `DevMenuEnabled` and press Pause, or open it from the Sokenzane Dev Hub (F9). In the shop it can take you to the poster, peel it, put it back, move it, and show the room with every trophy won. These previews are never saved.
+Turn on `DevMenuEnabled` and press Pause, or open it from the Sokenzane Dev Hub (F9). In the shop it can take you to the poster, peel it, put it back, move it, and show the room with every trophy won, with a new one waiting, or without the other mods. These previews are never saved.
 
 </details>
 
@@ -138,7 +141,7 @@ Turn on `DevMenuEnabled` and press Pause, or open it from the Sokenzane Dev Hub 
 
 ## AI disclosure
 
-This mod was made with generative AI. Anthropic's Claude wrote the code and texts, and made the design document and the icon. The 3D was made by OpenAI GPT-6.3 Astra. Sokenzane designed, directed and tested the mod.
+This mod was made with generative AI. Anthropic's Claude wrote the code and texts, and made the design document, the icon, the rooms and some of the trophies. The other trophies and the furniture were made by OpenAI GPT-6.3 Astra. Sokenzane designed, directed and tested the mod.
 
 ## Source and license
 

@@ -43,24 +43,50 @@ def load(prefix="room"):
 
 # The contract is independent of the builder, including identifiers and row counts.
 EXPECTED="""first_blood hunter mint big_haul clean_shift deepest last_standing crown wardrobe ultra_rare
-expensive_oops most_deaths gravity friendly_fire fast_exit day_one bad_beat
-house_loses soft_touch jackpot party_pooper exact_change dinner_bell bad_idea overachiever regular_customer""".split()
+expensive_oops most_deaths gravity friendly_fire fast_exit day_one bad_beat starved
+house_loses soft_touch jackpot party_pooper exact_change dinner_bell bad_idea overachiever regular_customer
+good_boy ate_the_quota""".split()
 SHOP='RimWood RimStone Cracks VeilWood VeilStone FloorSign'.split()
-HALL='Room Exit Lamps ShameTube'.split()
-FIXTURES='Pedestal ShameFrame SpotArm SpotHead SpotGlow'.split()
-PREVIEWS='room-veiled new room-won room-half walk shame guests exit trophies sheet'.split()
+ALCOVES=10
+HALL='Room RoomShame Corridor Exit Lamps ShameTube PaperShame SignShame SignLampShame PaperEnd SignEnd SignLampEnd'.split()+[k+str(i) for i in range(ALCOVES) for k in ('Alcove','Paper','Sign','SignLamp')]
+FIXTURES='Pedestal ShameFrame SpotArm SpotHead SpotGlow Rope Stud StudGlow ShameShut'.split()
 
 
-def enclosure(p,t):
-    # All six planes have full inward-facing coverage. Measure the main tiled skin.
-    faces=p[t]
-    for axis,half,area in [(0,6.5,38),(1,5,49.4),(2,3.8,130)]:
-        for sign in (-1,1):
-            bound=sign*half if axis<2 else 3.8 if sign==1 else 0
-            surface=faces[np.all(np.abs(faces[:,:,axis]-bound)<1e-5,axis=1)]
-            a,b,c=surface.transpose(1,0,2)
-            v=np.cross(b-a,c-a)[:,axis]*(-sign)*.5
-            assert np.isclose(v[v>.1].sum(),area,atol=.001),(axis,bound,v[v>.1].sum())
+def layout():
+    rows=[(r['kind'],r['name'],[float(r[k]) for k in ('x','y','z','a','b','c')])
+          for r in csv.DictReader((ROOT/'assets/layout.csv').read_text('ascii').splitlines())]
+    assert sum(r[0]=='alcove' for r in rows)==ALCOVES
+    return rows
+
+
+def enclosure(m,rows,seen,cell):
+    """From wherever one can stand, in every direction, there is a wall and it is seen from its front."""
+    import bpy  # brings mathutils
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    ps,ts,o=[],[],0
+    for k in HALL:
+        if k=='ShameTube' or k.startswith('SignLamp'): continue
+        ps.append(m[k][0]); ts.append(m[k][2]+o); o+=len(m[k][0])
+    p,t=np.vstack(ps),np.vstack(ts)
+    a,b,c=p[t].transpose(1,0,2)
+    normal=np.cross(b-a,c-a)
+    tree=BVHTree.FromPolygons(p.tolist(),t.tolist(),all_triangles=True)
+    n=500
+    k=np.arange(n)+.5
+    z=1-2*k/n
+    g=np.pi*(1+5**.5)*k
+    ways=np.stack([np.cos(g)*np.sqrt(1-z*z),np.sin(g)*np.sqrt(1-z*z),z],1)
+    spots=[(x,y) for x in np.arange(-10.5,4.6,1.3) for y in np.arange(-22.4,5.9,1.3) if seen[cell(x,y)]]
+    assert len(spots)>60
+    bad=[]
+    for x,y in spots:
+        for w in ways:
+            hit,_,i,d=tree.ray_cast(Vector((x,y,1.63)),Vector(w))
+            # A cloth has two sides in the same place.
+            if i is None or normal[i]@w>0 and not any(normal[j]@w<0 for _,_,j,_ in tree.find_nearest_range(hit,.002)): bad.append((round(x,2),round(y,2),w.round(2).tolist(),i if i is None else p[t[i]].mean(0).round(2).tolist()))
+    assert len(bad)<=len(spots)*n*.0001,(len(bad),bad[:12])
+    print('OK: closed from',len(spots),'places,',n,'directions each')
 
 
 def load_cloth():
@@ -115,23 +141,24 @@ def cloth(m):
     print('OK: sheet',len(sheet),'triangles,',len(frames),'frames, closest to an award',round(worst*1000,1),'mm')
 
 
-def circulation(boxes,approaches):
-    """Test a 1.20 m wide route from the door to each display and through both bays."""
+LOW,STEP=np.array([-11.4,-23.6]),.04
+
+
+def cell(x,z): return tuple(np.rint((np.array([x,z])-LOW)/STEP).astype(int))
+
+
+def circulation(boxes,approaches,rows):
+    """Test a 1.20 m wide route from the door to every display, over the boxes the game uses as colliders."""
     from collections import deque
-    # Box2D extrema in local XZ. Add rope, plant, cartons, columns and exit.
-    obstacles=boxes+[
-        (-5.68,-.55,-5.30,1.13),(-6.48,3.01,-5.566,3.89),(-6.38,3.92,-4.78,4.84),
-        (-1.76,4.65,-.34,4.99),
-        (2.07,-4.93,2.57,-4.43),(2.07,4.43,2.57,4.93)]
-    x,z=np.mgrid[-6.5:6.51:.02,-5:5.01:.02]
-    clear=(abs(x)<=5.78)&(abs(z)<=4.28)
+    obstacles=boxes+[(x-a/2,z-c/2,x+a/2,z+c/2) for kind,name,(x,y,z,a,b,c) in rows if kind=='solid' and y-b/2<1.9 and y+b/2>.1]
+    x,z=np.meshgrid(np.arange(-11.4,5,STEP),np.arange(-23.6,6.3,STEP),indexing='ij')
+    clear=np.ones_like(x,bool)
     for l,b,r,t in obstacles:
         dx=np.maximum(0,np.maximum(l-x,x-r))
         dz=np.maximum(0,np.maximum(b-z,z-t))
         clear&=dx**2+dz**2>=.6**2-1e-8
     seen=np.zeros_like(clear)
-    def cell(x,z): return round((x+6.5)*50),round((z+5)*50)
-    todo=deque([cell(-1.05,3.74)])
+    todo=deque([cell(0,4.5)])
     while todo:
         i,j=todo.popleft()
         if seen[i,j] or not clear[i,j]: continue
@@ -139,26 +166,25 @@ def circulation(boxes,approaches):
         todo.extend(((i+1,j),(i-1,j),(i,j+1),(i,j-1)))
     for key,px,pz in approaches:
         assert np.any(seen&((x-px)**2+(z-pz)**2<.24**2)),('blocked approach',key)
-    for px in (-1.05,4.44):
-        for pz in np.arange(-3.32,3.91,.1): assert seen[cell(px,pz)],(px,pz)
-    for px in (-1.53,-.57):
-        for pz in (3.68,2.66,1.64,.62): assert seen[cell(px,pz)],('spawn',px,pz)
+    for px in (-.55,.55):
+        for pz in (4.5,3.5,2.5,1.5): assert seen[cell(px,pz)],('spawn',px,pz)
+    return seen
 
 
 def places(m):
     rows=list(csv.DictReader((ROOT/'assets/places.csv').read_text('ascii').splitlines()))
     assert [r['id'] for r in rows]==EXPECTED
-    shame=[float(r['x']) for r in rows if r['section']=='shame']
-    assert len(set(EXPECTED))==26 and len(shame)==7 and np.allclose(np.diff(shame),1.2)
+    assert len(set(EXPECTED))==29
+    plan=layout()
     boxes,approaches=[],[]
     for i,r in enumerate(rows):
         key=r['id']
         stand=r['node']
-        assert r['section']==('fame' if i<10 else 'shame' if i<17 else 'guest')
+        assert r['section']==('fame' if i<10 else 'shame' if i<18 else 'guest')
         assert stand==('ShameFrame' if r['section']=='shame' else 'Pedestal')
         x,h,z,yaw,top,px,py,pz,w,d,pitch=[float(r[k]) for k in
             'x y z yaw topY plaqueX plaqueY plaqueZ plaqueWidth plaqueHeight plaquePitch'.split()]
-        assert h==0 and yaw in (-90,0,90) and np.isclose(top,1.08)
+        assert h==0 and yaw in (-90,0,90,180) and np.isclose(top,1.08)
         assert w>=.42 and d>=.16 and pitch==-18
         a=np.radians(yaw)
         front=np.array([np.sin(a),np.cos(a)])
@@ -174,15 +200,14 @@ def places(m):
         v=p[:,:2]@np.array([[front[1],-front[0]],front])+[x,z]
         l,b=v.min(0)
         right,t=v.max(0)
-        assert -6.5<l<right<6.5 and -5<b<t<5 and 0<=p[:,2].min()<p[:,2].max()<3.8,key
+        assert -11.2<l<right<4.8 and -23.4<b<t<6 and 0<=p[:,2].min()<p[:,2].max()<3,key
         for j,(L,B,R,T) in enumerate(boxes):
             gap=np.maximum([l-R,b-T],[L-right,B-t])
             assert gap.max()>0,(key,EXPECTED[j])
-            if stand==rows[j]['node']=='Pedestal':
-                assert np.linalg.norm(gap.clip(0))>=1.2,(key,EXPECTED[j],gap)
+            if stand==rows[j]['node']=='Pedestal' and r['section']=='fame': assert np.linalg.norm(gap.clip(0))>=1.2,(key,EXPECTED[j],gap)
         boxes.append((l,b,right,t))
         approaches.append((key,*([x,z]+front*1.056)))
-    circulation(boxes,approaches)
+    enclosure(m,plan,circulation(boxes,approaches,plan),cell)
     return rows
 
 
@@ -220,13 +245,12 @@ def verify():
     for key in EXPECTED:
         h=m[key][0][:,2]
         assert triangles[key]<=1200 and .35<=h.max()<=.55 and abs(h.min())<1.e-6,key
-    enclosure(m['Room'][0],m['Room'][2])
     cloth(m)
     rows=places(m)
     total=sum(triangles[k] for k in HALL)+sum(triangles[r['node']] for r in rows)
-    assert total<30000
+    assert total<60000
     print('OK:',len(m),'nodes, shop',shop,'room with fixtures',total,'triangles')
-    print('OK: 26 awards and places, enclosure, plaques, 1.20 m routes, 8 spawns, sheet')
+    print('OK: 29 awards and places, plaques, 1.20 m routes, 8 spawns, sheet')
     for k,(p,u,t,n) in m.items():
         print(k,len(p),len(t),np.ptp(p,axis=0).round(4))
 

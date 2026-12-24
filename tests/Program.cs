@@ -26,7 +26,7 @@ static class Program
 
     static void Rules()
     {
-        Check(Catalog.All.Length == 26 && Catalog.All.Select(t => t.Id).Distinct().Count() == 26, "26 trophies");
+        Check(Catalog.All.Length == 29 && Catalog.All.Select(t => t.Id).Distinct().Count() == 29, "29 trophies");
         var c = new Collection();
         Check(c.Apply(F("first_blood")) == Change.Won, "first");
         Check(c.Apply(F("first_blood", who: "Bob", minutes: 5)) == Change.None && c.Find("first_blood").Player == "Ann", "a first stays with its author");
@@ -246,18 +246,18 @@ static class Program
 
         Snapshot Room()
         {
-            var s = new Snapshot { Visit = 7, Serial = 2, Mods = 511, Sign = true, Notice = Notice.Restored, X = 1, Y = -2, Z = 3.5f, Yaw = 90 };
+            var s = new Snapshot { Visit = 7, Serial = 2, Mods = 1023, Sign = true, Notice = Notice.Restored, X = 1, Y = -2, Z = 3.5f, Yaw = 90 };
             foreach (var t in Catalog.All) s.Entries.Add(new Entry { Id = t.Id, Player = "Ann", LevelName = "Shop", Other = "Bob", Level = 4, Count = 2, Won = true, Shown = t.Id != "mint", Value = 12, Date = Day.Ticks });
             return s;
         }
         var r = Wire.UnpackRoom(Wire.Pack(Room()));
-        Check(r.Visit == 7 && r.Serial == 2 && r.Mods == 511 && r.Sign && r.Notice == Notice.Restored && r.Z == 3.5f && r.Yaw == 90 && r.Entries.Count == 26, "room round trip");
+        Check(r.Visit == 7 && r.Serial == 2 && r.Mods == 1023 && r.Sign && r.Notice == Notice.Restored && r.Z == 3.5f && r.Yaw == 90 && r.Entries.Count == 29, "room round trip");
         Check(r.Entries.All(e => e.Won && e.Shown == (e.Id != "mint") && e.Count == 2 && e.Level == 4 && e.Value == 12 && e.Date == Day.Ticks && e.Other == "Bob" && e.LevelName == "Shop"), "room entries");
         Check(Wire.UnpackRoom(Wire.Pack(new Snapshot { Visit = 1, Serial = 1 })).Entries.Count == 0, "empty room");
         Check(!r.Open && Wire.UnpackRoom(Wire.Pack(new Snapshot { Visit = 1, Serial = 1, Open = true })) is Snapshot peeled && peeled.Open && !peeled.Sign && !peeled.Small && !peeled.Boards, "poster on the floor");
         Check(Wire.UnpackRoom(Wire.Pack(new Snapshot { Visit = 1, Serial = 1, Small = true, Boards = true })) is Snapshot wooden && wooden.Small && wooden.Boards && !wooden.Open, "kind of wall");
         object[] Bad(Action<object[]> change) { var p = Wire.Pack(Room()); change(p); return p; }
-        foreach (var bad in new object[] { null, 3, new object[3], Bad(p => ((int[])p[0])[0] = 27), Bad(p => ((int[])p[0])[0] = -1), Bad(p => ((int[])p[0])[1] = 0), Bad(p => ((int[])p[0])[2] = 0), Bad(p => ((int[])p[0])[4] = 3),
+        foreach (var bad in new object[] { null, 3, new object[3], Bad(p => ((int[])p[0])[0] = 28), Bad(p => ((int[])p[0])[0] = -1), Bad(p => ((int[])p[0])[1] = 0), Bad(p => ((int[])p[0])[2] = 0), Bad(p => ((int[])p[0])[4] = 3),
             Bad(p => ((int[])p[0])[5] = 9), Bad(p => ((int[])p[0])[7] = -1), Bad(p => ((int[])p[0])[8] = 4), Bad(p => ((float[])p[1])[0] = float.NaN), Bad(p => ((float[])p[1])[1] = 6000), Bad(p => ((string[])p[2])[0] = "hunter"),
             Bad(p => ((string[])p[2])[1] = null), Bad(p => p[2] = new string[5]), Bad(p => ((long[])p[3])[0] = -1), Bad(p => p[3] = new long[2]) })
             Check(Wire.UnpackRoom(bad) == null, "bad room");
@@ -398,7 +398,46 @@ static class Program
             Has(m, "TaxmanContracts.ContractManager", "Complete(Contract)"); Has(m, "TaxmanContracts.Contract", "Status");
             Check((int)m.GetType("TaxmanContracts.ContractStatus").Fields.First(x => x.Name == "Active").Constant == 0, "active is status 0");
         }
+        using (var m = Mod("CompanyPet")) Has(m, "CompanyPet.CompanyPetApi", "Fetched", "Bites", "Starved");
         using (var m = Mod("BlackMarket")) Has(m, "BlackMarket.MarketManager", "Instance", "Active", "Position", "DealsThisLevel", "Buy(Int32,Int32,Boolean)");
+    }
+
+    /// <summary>The way on the floor to every trophy, and the order of the alcoves.</summary>
+    static void Hall(string folder)
+    {
+        string[][] Read(string name) => File.ReadAllLines(Path.Combine(folder, name)).Skip(1).Where(l => l != "").Select(l => l.Split(',')).ToArray();
+        float F(string s) => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+        string[][] places = Read("places.csv"), layout = Read("layout.csv");
+        Check(places.Select(p => p[0]).SequenceEqual(Catalog.All.Select(t => t.Id)), "one place per trophy, same order");
+        Check(places.All(p => string.Equals(p[1], Catalog.Find(p[0]).Section.ToString(), StringComparison.OrdinalIgnoreCase)), "same sections");
+        var alcoves = layout.Where(l => l[0] == "alcove").ToArray();
+        Check(alcoves.Length == Catalog.Mods.Length, "one alcove per mod");
+        for (int i = 0; i < alcoves.Length; i++) Check(Catalog.Mods[i].ToLowerInvariant().Contains(alcoves[i][1].TrimEnd('s')), "alcove " + alcoves[i][1] + " is " + Catalog.Mods[i]);
+        for (int n = 1; n <= 12; n++)
+        {
+            var peaks = Enumerable.Range(0, n).Select(k => Enumerable.Range(0, (int)(100 * (.5f * (n - 1) + 1.7f))).Select(i => i * .01f).OrderByDescending(x => Trail.Turn(x, k, n)).First()).ToArray();
+            for (int k = 1; k < n; k++) Check(Math.Abs(peaks[k] - peaks[k - 1] - .5f) < .03f, $"corner {k} of {n} lights up after the one before");
+            Check(Enumerable.Range(0, 1000).Any(i => Enumerable.Range(0, n).All(k => Trail.Turn(i * .01f, k, n) == 0)), "a rest between two waves of " + n);
+        }
+        var solids = layout.Where(l => l[0] == "solid" && F(l[3]) - F(l[6]) / 2 < 1.5f && F(l[3]) + F(l[6]) / 2 > .05f).ToArray();
+        var shut = layout.Single(l => l[0] == "shut");
+        foreach (var p in places)
+        {
+            var t = Catalog.Find(p[0]);
+            var at = new Vector3(F(p[3]), 0, F(p[5]));
+            float yaw = F(p[6]) * (float)Math.PI / 180;
+            var path = Trail.Path(at, new Vector3((float)Math.Sin(yaw), 0, (float)Math.Cos(yaw)), t.Section, new Vector3(F(shut[2]), 0, F(shut[4])));
+            var studs = Trail.Spread(path);
+            Check(studs.Count >= 2 && studs.Count < 40 && (studs[studs.Count - 1].at - at).magnitude < 1.9f, "lights reach " + p[0]);
+            foreach (var s in studs)
+                foreach (var b in solids)
+                    Check(Math.Abs(s.at.x - F(b[2])) > F(b[5]) / 2 + .05f || Math.Abs(s.at.z - F(b[4])) > F(b[7]) / 2 + .05f, $"light in the {b[1]} on the way to {p[0]}: {s.at}");
+            if (t.Section == Section.Guest)
+            {
+                var a = alcoves[Array.IndexOf(Catalog.Mods, t.ModGuid)];
+                Check(Math.Abs(at.z - F(a[4])) < 1 && Math.Sign(at.x) == Math.Sign(F(a[2])), p[0] + " stands in its mod's alcove");
+            }
+        }
     }
 
     static int Main(string[] args)
@@ -408,6 +447,7 @@ static class Program
         {
             Rules(); Saves(); Damage(); Network();
             Tunnel(args.Length > 2 ? args[2] : Path.Combine(AppContext.BaseDirectory, "entrance_mesh.bin.gz"));
+            Hall(AppContext.BaseDirectory);
             if (args.Length > 0) Members(args[0], args.Length > 1 ? args[1] : null);
             else Console.WriteLine("Game members not checked: pass the game's Managed folder.");
             Console.WriteLine($"{checks} checks passed.");
