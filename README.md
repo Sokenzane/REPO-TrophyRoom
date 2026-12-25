@@ -4,7 +4,9 @@
 
 # Trophy Room
 
-Somewhere on a wall of the R.E.P.O. shop hangs an "Employee of the Month" poster. One corner is coming loose. Behind it somebody dug a hole, and at the end of the hole 29 trophies wait under dusty sheets. Your crew's best moments stand in the great hall. The worst go to the shame room next door, with the name of whoever did it. Past the hall, a gallery has one alcove for each of the other Sokenzane mods.
+**Adds 29 trophies to R.E.P.O., in a secret room behind a shop poster. Your best moments get a pedestal. So do your dumbest deaths.**
+
+Somewhere on a wall of the R.E.P.O. shop hangs an "Employee of the Month" poster. One corner is coming loose. Behind it somebody dug a hole, and at the end of the hole the trophies wait under dusty sheets. The feats stand in the great hall. The blunders go to the shame room next door, with the name of whoever did it. Past the hall, a gallery has one alcove for each of the other Sokenzane mods.
 
 Trophies give nothing: no money, no bonus. They stay from run to run, so the room fills up over the weeks.
 

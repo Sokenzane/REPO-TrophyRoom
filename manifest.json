@@ -1,8 +1,8 @@
 {
   "name": "TrophyRoom",
-  "version_number": "1.1.0",
+  "version_number": "1.1.1",
   "website_url": "https://github.com/Sokenzane/REPO-TrophyRoom",
-  "description": "A poster in the shop hides a room that remembers your crew: 29 trophies to unveil, from your first kill to your worst falls. They stay from run to run, even if you change modpack.",
+  "description": "Adds 29 trophies to R.E.P.O., in a secret room behind a shop poster. Your best moments get a pedestal. So do your dumbest deaths. The host needs the mod. Friends need it too to enter the room.",
   "dependencies": [
     "BepInEx-BepInExPack-5.4.2100"
   ]
