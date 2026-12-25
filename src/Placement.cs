@@ -68,6 +68,7 @@ namespace TrophyRoom
                 foreach (var m in r.sharedMaterials)
                     if (m && Suits(m.name, out bool small, out bool boards)) skins.Add((r.bounds, new Spot { Small = small, Boards = boards, Matter = m.name }));
 
+            Doors.Find();
             refused.Clear();
             var walls = new List<Spot>();
             var floors = new List<Spot>();
@@ -246,6 +247,7 @@ namespace TrophyRoom
             spot.Pos = pos;
             spot.Yaw = rot.eulerAngles.y;
             if (Physics.CheckBox(pos + normal * .17f + Vector3.up * (k * (Entrance.Low + Entrance.High) / 2), new Vector3(Entrance.HalfWidth * k, 1 * k, .1f), rot, Things, Ignore)) return Refuse("something on it");
+            if (Doors.Hit(pos, rot, new Vector3(Entrance.HalfWidth * k, 1, .05f))) return Refuse("behind a door");
             return Front(pos, spot.Yaw) || Refuse("no room in front");
         }
 
@@ -271,6 +273,7 @@ namespace TrophyRoom
         static bool Sign(Vector3 p)
         {
             if (Physics.CheckBox(p + Vector3.up * 1.06f, new Vector3(.42f, .95f, .42f), Quaternion.identity, Things, Ignore)) return false;
+            if (Doors.Hit(p, Quaternion.identity, new Vector3(.42f, .95f, .42f))) return false;
             foreach (var d in new[] { Vector3.left, Vector3.right, Vector3.forward, Vector3.back })
                 if (!Physics.Raycast(p + d * .38f + Vector3.up * .3f, Vector3.down, out var h, .5f, Wall, Ignore) || Mathf.Abs(h.point.y - p.y) > .05f) return false;
             return true;

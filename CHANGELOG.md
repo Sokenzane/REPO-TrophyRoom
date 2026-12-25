@@ -1,6 +1,11 @@
 # Changelog
 
-[1.1.1](#111---2026-12-25) · [1.1.0](#110---2026-12-24) · [1.0.0](#100---2026-12-24)
+[1.1.2](#112---2026-12-25) · [1.1.1](#111---2026-12-25) · [1.1.0](#110---2026-12-24) · [1.0.0](#100---2026-12-24)
+
+## [1.1.2] - 2026-12-25
+
+- The poster and the sign no longer appear where a door swings.
+- With [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/) 1.8.0, the test commands are lines of its **F9** menu. Without it, the mod's own test menu works as before.
 
 ## [1.1.1] - 2026-12-25
 

@@ -130,7 +130,7 @@ Set `Language` in the "1. General" section to `English` (default), `French` or `
 <details>
 <summary>Test menu (off by default)</summary>
 
-Turn on `DevMenuEnabled` and press Pause, or open it from the Sokenzane Dev Hub (F9). In the shop it can take you to the poster, peel it, put it back, move it, and show the room with every trophy won, with a new one waiting, or without the other mods. These previews are never saved.
+Turn on `DevMenuEnabled` and press Pause, or use the optional [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/) (**F9**). In the shop it can take you to the poster, peel it, put it back, move it, and show the room with every trophy won, with a new one waiting, or without the other mods. These previews are never saved.
 
 </details>
 

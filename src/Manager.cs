@@ -342,7 +342,7 @@ namespace TrophyRoom
             var a = PlayerAvatar.instance;
             float before = held;
             held = 0;
-            if (a.deadSet || a.isDisabled || Time.timeScale == 0 || Hud.MenuOpen || !SemiFunc.NoTextInputsActive() || (DevMenu.Instance && DevMenu.Instance.IsOpen)) return;
+            if (a.deadSet || a.isDisabled || Time.timeScale == 0 || Hud.MenuOpen || !SemiFunc.NoTextInputsActive() || DevCommand.MenuOpen) return;
             bool Aim(Vector3 at, float radius, float range)
             {
                 var d = at - eye.position;
