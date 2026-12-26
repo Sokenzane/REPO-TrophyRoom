@@ -49,7 +49,7 @@ good_boy ate_the_quota""".split()
 SHOP='RimWood RimStone Cracks VeilWood VeilStone FloorSign'.split()
 ALCOVES=10
 HALL='Room RoomShame Corridor Exit Lamps ShameTube PaperShame SignShame SignLampShame PaperEnd SignEnd SignLampEnd'.split()+[k+str(i) for i in range(ALCOVES) for k in ('Alcove','Paper','Sign','SignLamp')]
-FIXTURES='Pedestal ShameFrame SpotArm SpotHead SpotGlow Rope Stud StudGlow ShameShut'.split()
+FIXTURES='Pedestal ShameFrame SpotArm SpotHead SpotGlow Rope Stud StudGlow ShameShut ClearBox ClearButton ClearGuard'.split()
 
 
 def layout():

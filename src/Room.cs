@@ -74,6 +74,7 @@ namespace TrophyRoom
         readonly Transform root, room, door;
         /// <summary>The poster and its hole. Null when there was only room for the floor sign.</summary>
         internal readonly Entrance Way;
+        internal readonly ClearButton Clear;
         readonly List<Light> lights = new List<Light>(), halls = new List<Light>(), walks = new List<Light>(), tubes = new List<Light>();
         readonly List<Alcove> alcoves = new List<Alcove>();
         readonly Board shameBoard, endBoard;
@@ -130,6 +131,7 @@ namespace TrophyRoom
                         var l = Lamp(room, p.At, hall ? Bright : cold ? Cold : Corridor, hall ? 9 : cold ? 5 : 6, cold ? new Color(.72f, .88f, .94f) : warm);
                         (hall ? halls : cold ? tubes : walks).Add(l);
                         break;
+                    case "clear": Clear = new ClearButton(room, p.At, p.Size.x); break;
                     case "alcove": alcoves.Add(Open(p, alcoves.Count)); break;
                     case "shut":
                         shameDoor = p.At;
@@ -374,6 +376,7 @@ namespace TrophyRoom
             bool changed = false, anyFresh = false;
             Way?.Tick(waiting);
             Show(Contains(eye));
+            Clear.Tick(eye, shown);
             waiting = 0;
             if (shame != ModConfig.WallOfShame.Value)
             {

@@ -51,16 +51,7 @@ namespace TrophyRoom
         internal static void Load()
         {
             if (Prop) return;
-            Texture2D tex;
-            using (var atlas = Open("room_atlas"))
-            {
-                if (Encoding.ASCII.GetString(atlas.ReadBytes(4)) != "BMA1") throw new InvalidDataException("atlas");
-                int size = atlas.ReadInt32();
-                tex = new Texture2D(size, size, TextureFormat.RGB24, true) { filterMode = FilterMode.Trilinear, anisoLevel = 8, hideFlags = HideFlags.HideAndDontSave };
-                // The file holds the full-size image only; Apply builds the smaller mip levels.
-                tex.SetPixelData(atlas.ReadBytes(size * size * 3), 0);
-                tex.Apply(true, true);
-            }
+            var tex = Entrance.Picture("room_atlas.jpg");
             ReadMeshes("room_mesh");
             ReadMeshes("entrance_mesh");
             if (Places.Count == 0) { ReadPlaces(); ReadLayout(); }

@@ -4,7 +4,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>TrophyRoom</AssemblyName>
     <RootNamespace>TrophyRoom</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -23,7 +23,7 @@
 
   <ItemGroup>
     <Compile Include="src\**\*.cs" />
-    <EmbeddedResource Include="assets\*.bin.gz" LogicalName="TrophyRoom.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="assets\*.bin.gz" Exclude="assets\room_atlas.bin.gz" LogicalName="TrophyRoom.%(Filename)%(Extension)" />
     <EmbeddedResource Include="assets\*.png" LogicalName="TrophyRoom.%(Filename)%(Extension)" />
     <EmbeddedResource Include="assets\*.jpg" LogicalName="TrophyRoom.%(Filename)%(Extension)" />
     <EmbeddedResource Include="assets\*.csv" LogicalName="TrophyRoom.%(Filename)%(Extension)" />

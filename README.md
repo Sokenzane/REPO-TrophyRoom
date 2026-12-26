@@ -18,6 +18,7 @@ The host needs the mod. Friends who have it too can enter the room, and they kee
 2. In the shop, find the poster on one of the walls and tap **E** to peel it off. Hold **E** to go through the hole.
 3. When a trophy is waiting, golden rays shine from behind the poster and searchlights sweep the end of the hole. Inside, small lights in the floor lead to it. A spotlight shows it, still under its sheet. Stand in front of it and hold **E** to pull the sheet. Look at a trophy to see who did it, on which level and when. A covered one tells you how to earn it.
 4. Hold **E** on the lit door to go back to the shop.
+5. To start over, use the red button next to that door. Tap **E** to lift its guard, then hold **E** to erase your trophies.
 
 The room shows the host's trophies. What you are carrying stays in the shop.
 
@@ -83,7 +84,8 @@ The trophies are in one file, outside your mod manager:
 - To move it to another PC, close the game and copy the `TrophyRoom` folder to the same place there.
 - `trophies.json.bak` is the version before the last change. `backups` holds one copy for each of the last five days you won something.
 - If the file gets damaged, the mod puts it aside, restores the newest good copy and tells you in the room.
-- To start over, close the game and delete the `TrophyRoom` folder.
+- To start over, use the red button in the room. It keeps a copy of the old collection in `backups`, named `trophies-cleared-` and the date. To get it back, close the game, copy that file over `trophies.json` and keep the name `trophies.json`.
+- Full Wardrobe and One in a Million come back on the next level if you still own the cosmetics.
 - If you want a room for each profile, turn on `SeparateRoomPerProfile`. The shared collection stays where it is.
 
 </details>
@@ -95,6 +97,7 @@ The trophies are in one file, outside your mod manager:
 - Each player in the lobby who has the mod gets the feat in their own file, with the name of the player who did it. If they host later, it is in their room.
 - Someone who joins late gets what happens after they join.
 - The cause of a death is known only by the game of the player who died. Gravity and Friendly Fire need that player to have the mod.
+- The red button erases only the collection of the player who presses it. When the host does it, the room empties for everyone. When a guest does it, the room doesn't change, because it shows the host's trophies.
 - If nobody can tell who did it, the plaque says "The crew".
 
 </details>
@@ -130,7 +133,7 @@ Set `Language` in the "1. General" section to `English` (default), `French` or `
 <details>
 <summary>Test menu (off by default)</summary>
 
-Turn on `DevMenuEnabled` and press Pause, or open it from the Sokenzane Dev Hub (F9). In the shop it can take you to the poster, peel it, put it back, move it, and show the room with every trophy won, with a new one waiting, or without the other mods. These previews are never saved.
+Turn on `DevMenuEnabled` and press Pause, or use the optional [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/) (**F9**). In the shop it can take you to the poster, peel it, put it back, move it, and show the room with every trophy won, with a new one waiting, or without the other mods. These previews are never saved.
 
 </details>
 

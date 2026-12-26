@@ -1,6 +1,18 @@
 # Changelog
 
-[1.1.1](#111---2026-12-25) · [1.1.0](#110---2026-12-24) · [1.0.0](#100---2026-12-24)
+[1.2.0](#120---2026-12-26) · [1.1.2](#112---2026-12-25) · [1.1.1](#111---2026-12-25) · [1.1.0](#110---2026-12-24) · [1.0.0](#100---2026-12-24)
+
+## [1.2.0] - 2026-12-26
+
+- A red button by the exit door of the trophy room erases all your trophies and their counters. Tap **E** to lift its guard, then hold **E** for two and a half seconds. The guard drops back by itself if you walk away.
+- The button only erases the collection of the player who presses it. When the host does it, the room empties for everyone.
+- Just before erasing, the mod keeps a copy of the old trophies in the `backups` folder.
+- The download is a third smaller.
+
+## [1.1.2] - 2026-12-25
+
+- The poster and the sign no longer appear where a door swings.
+- With [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/) 1.8.0, the test commands are lines of its **F9** menu. Without it, the mod's own test menu works as before.
 
 ## [1.1.1] - 2026-12-25
 

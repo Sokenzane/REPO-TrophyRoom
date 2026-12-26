@@ -136,6 +136,48 @@ static class Program
         Check(a.Flush() && File.ReadAllText(Path.Combine(dir, "trophies.json")) == "{ \"format\": 9 }", "newer format found later");
     }
 
+    static void Clearing()
+    {
+        string dir = Folder(), path = Path.Combine(dir, "trophies.json"), backups = Path.Combine(dir, "backups");
+        string[] Cleared() => Directory.Exists(backups) ? Directory.GetFiles(backups, "*-cleared-*") : new string[0];
+        var a = New(dir);
+        var hunter = F("hunter");
+        a.Add(F("mint", 100)); a.Add(hunter); a.Add(F("most_deaths")); a.Flush();
+        a.Add(F("crown", 1)); a.MarkShown(new[] { "mint" });
+        Check(a.Clear() && !a.Dirty && a.Data.Entries.Count == 0, "cleared, counters too");
+        var b = New(dir);
+        Check(b.Notice == Notice.None && b.Data.Entries.Count == 0, "still empty next time");
+        var old = SaveFile.Parse(File.ReadAllText(Cleared().Single()), out _);
+        Check(old.Has("mint") && old.Find("mint").Shown && old.Has("crown") && old.Find("hunter").Count == 1 && old.Find("most_deaths").Count == 1, "copy holds everything, unsaved feats too");
+        Check(b.Add(hunter) == Change.None && b.Add(F("mint", 5)) == Change.Won && b.Flush() && New(dir).Data.Find("mint").Value == 5, "an old feat doesn't come back, a smaller record wins again");
+        Check(b.Clear() && b.Clear() && Cleared().Length == 3, "one copy each time, even within a second");
+
+        // Another game wrote meanwhile: its trophies are in the copy, and it follows at its next write.
+        dir = Folder(); path = Path.Combine(dir, "trophies.json"); backups = Path.Combine(dir, "backups");
+        SaveFile one = New(dir), two = New(dir);
+        two.Add(F("jackpot")); two.Flush();
+        Check(one.Clear() && New(dir).Data.Entries.Count == 0 && SaveFile.Parse(File.ReadAllText(Cleared().Single()), out _).Has("jackpot"), "trophies of another game are in the copy");
+        two.Add(F("crown", 1)); two.Flush();
+        Check(New(dir).Data.Entries.Keys.Single() == "crown", "the other game doesn't bring the old ones back");
+
+        // A write that fails clears nothing.
+        foreach (string step in new[] { "half", "temp", "dated" })
+        {
+            string before = File.ReadAllText(path);
+            SaveFile.Step = s => { if (s == step) throw new IOException("full"); };
+            bool cleared = one.Clear();
+            SaveFile.Step = null;
+            Check(!cleared && File.ReadAllText(path) == before && one.Data.Has("crown") && New(dir).Data.Has("crown"), "failed at " + step + ", nothing lost");
+        }
+        Check(one.Clear() && New(dir).Data.Entries.Count == 0, "works the next time");
+
+        // A file from a newer version is never touched.
+        string newer = "{ \"format\": 9 }";
+        File.WriteAllText(path, newer);
+        int copies = Cleared().Length;
+        Check(!two.Clear() && !New(dir).Clear() && File.ReadAllText(path) == newer && Cleared().Length == copies, "newer format isn't cleared");
+    }
+
     static void Damage()
     {
         string good = null;
@@ -445,7 +487,7 @@ static class Program
         root = Path.Combine(Path.GetTempPath(), "TrophyRoomTests-" + Guid.NewGuid().ToString("N"));
         try
         {
-            Rules(); Saves(); Damage(); Network();
+            Rules(); Saves(); Clearing(); Damage(); Network();
             Tunnel(args.Length > 2 ? args[2] : Path.Combine(AppContext.BaseDirectory, "entrance_mesh.bin.gz"));
             Hall(AppContext.BaseDirectory);
             if (args.Length > 0) Members(args[0], args.Length > 1 ? args[1] : null);

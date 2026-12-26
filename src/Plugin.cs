@@ -9,7 +9,7 @@ namespace TrophyRoom
     [BepInPlugin(Guid, "TrophyRoom", Version)]
     public sealed class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "Sokenzane.TrophyRoom", Version = "1.1.0";
+        public const string Guid = "Sokenzane.TrophyRoom", Version = "1.2.0";
         internal static ManualLogSource Log;
 
         void Awake()
