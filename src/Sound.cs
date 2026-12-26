@@ -86,6 +86,21 @@ namespace TrophyRoom
             }
         }
 
+        // The game's sliders start at 75%, which takes 3 dB off twice (effects, then master). This gives them back.
+        const float Boost = 1.99f;
+
+        /// <summary>Louder samples. Peaks above 0.7 are rounded off instead of clipped.</summary>
+        static float[] Loud(float[] samples, float boost)
+        {
+            var louder = new float[samples.Length];
+            for (int i = 0; i < louder.Length; i++)
+            {
+                float x = samples[i] * boost, size = Math.Abs(x);
+                louder[i] = size <= .7f ? x : Math.Sign(x) * (.7f + .3f * (float)Math.Tanh((size - .7f) / .3f));
+            }
+            return louder;
+        }
+
         static AudioClip Clip(Cue cue)
         {
             int id = (int)cue;
@@ -93,7 +108,7 @@ namespace TrophyRoom
             int rate = Hz;
             var data = cue == Cue.Peel ? Recording(Model.Stream("sound_peel.bin.gz"), out rate) : cue == Cue.Crawl ? Recording(Model.Stream("sound_crawl.bin.gz"), out rate) : Samples(cue);
             var clip = AudioClip.Create("TrophyRoom." + cue, data.Length, 1, rate, false);
-            clip.SetData(data, 0);
+            clip.SetData(Loud(data, Boost), 0);
             clip.hideFlags = HideFlags.HideAndDontSave;
             return clips[id] = clip;
         }
