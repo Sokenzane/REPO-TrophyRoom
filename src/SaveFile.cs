@@ -118,6 +118,48 @@ namespace TrophyRoom
             }
         }
 
+        /// <summary>
+        /// Starts the collection over. What it held is first written to a file of its own in the backups, which is never removed or restored by itself.
+        /// False: nothing was cleared.
+        /// </summary>
+        internal bool Clear()
+        {
+            if (ReadOnly) return false;
+            try
+            {
+                Directory.CreateDirectory(folder);
+                using (Lock())
+                {
+                    if (!opened && !Open() || ReadOnly) return false;
+                    if (File.Exists(FilePath) && File.ReadAllText(FilePath) != last)
+                    {
+                        var theirs = Read(false);
+                        if (ReadOnly) return false;
+                        if (theirs != null) { Data = theirs; Replay(); }
+                    }
+                    Directory.CreateDirectory(Backups);
+                    string start = Path.Combine(Backups, name + "-cleared-" + clock().ToString("yyyy-MM-dd-HHmmss", CultureInfo.InvariantCulture)), copy = start + ".json";
+                    for (int i = 2; File.Exists(copy); i++) copy = start + "-" + i + ".json";
+                    File.WriteAllText(copy, Serialize(Data, clock()), new UTF8Encoding(false));
+                    // The feats already counted stay known: a late copy of one must not bring its trophy back.
+                    var empty = new Collection { Extra = Data.Extra };
+                    empty.Recent.AddRange(Data.Recent);
+                    Write(Serialize(empty, clock()));
+                    Data = empty;
+                    log("Trophies cleared. The old ones are kept in " + copy);
+                }
+                pending.Clear();
+                shown.Clear();
+                if (Notice != Notice.Newer) Notice = Notice.None;
+                return true;
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                log("Could not clear the trophies, nothing was changed: " + e.Message);
+                return false;
+            }
+        }
+
         /// <summary>Only one game writes at a time.</summary>
         FileStream Lock()
         {

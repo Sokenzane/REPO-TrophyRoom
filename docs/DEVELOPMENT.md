@@ -44,6 +44,8 @@ The building is cut in pieces (`Room`, `RoomShame`, `Corridor`, `Alcove0` to `Al
 
 To add a mod: a line at the end of `MODS` in `gallery_paint.py` and a motif, its trophies in `INSIDE` and an emblem in `hall.py`, its GUID at the end of `Catalog.Mods`, its accent in `Room.cs`. The gallery grows by one bay for every two mods. Then `gallery_paint.py out.png font.ttf`, saved as `room_papers.jpg`, `bake.py` and `verify.py`.
 
+`room_atlas.bin.gz` is the exact picture the tools read. The mod ships `room_atlas.jpg`, which `bake.py` makes from it.
+
 The sheet is a cloth simulation computed once. After changing a trophy's shape, run `tools/blender/bake.py`, then `cloth.py` (numpy, scipy, numba), then `bake_cloth.py`, then `verify.py`, which checks that no frame of the cloth cuts into a trophy.
 
 ## What counts, and where it is noticed
@@ -66,11 +68,11 @@ Choices: Frequent Dier starts at 5 deaths, Express Exit within 120 s, Deepest Ye
 ## Save file
 
 `Application.persistentDataPath\Sokenzane\TrophyRoom\trophies.json`. New feats stay in a list until they are written. If another copy of the game changed the file, it is read again and only that list is applied. Each feat has a number and the last 256 are stored, so the same one never counts twice.
-Unknown trophies and fields are written back untouched. A higher `format` is read-only. Never rename or reuse a trophy id.
+Unknown trophies and fields are written back untouched. A higher `format` is read-only. `SaveFile.Clear` writes the whole collection to `backups\trophies-cleared-<date>.json`, then saves an empty one that only keeps the feat numbers. If one of the two writes fails, nothing is cleared. Never rename or reuse a trophy id.
 
 ## Network
 
-Photon event 174, `object[] { "TrophyRoom/6", operation, payload }`. Payloads contain only arrays of basic types. Feats, room and unveiling are accepted from the host only. Anyone can ask the host to pull the sheet of a new trophy (the host checks that it is won and still covered) or to peel the poster; the room's snapshot then says it is open.
+Photon event 174, `object[] { "TrophyRoom/6", operation, payload }`. Payloads contain only arrays of basic types. Feats, room and unveiling are accepted from the host only. Anyone can ask the host to pull the sheet of a new trophy (the host checks that it is won and still covered) or to peel the poster; the room's snapshot then says it is open. The red button (`ClearButton.cs`) sends nothing of its own: it clears the local save, and the host publishes its room again. No request from a guest can clear the host's trophies.
 
 ## Other mods
 

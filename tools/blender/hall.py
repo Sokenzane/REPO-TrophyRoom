@@ -22,6 +22,8 @@ INSIDE={'casino':['house_loses'],'safes':['soft_touch'],'lottery':['jackpot'],'c
 FAME=[(x,y,90 if x<0 else -90) for y in (4.3,2.3,.3,-1.7,-3.7) for x in (-3.5,3.5)]
 # Eight niches: the base game's six, then the ones that need a mod.
 SHAME=[(-10.75,-4.65,90),(-10.75,-6.15,90)]+[(x,y,a) for x in (-9.25,-7.8,-6.35) for y,a in ((-3.35,180),(-7.45,0))]
+CLEAR=(1.72,1.34)                    # the button that clears the trophies: x and height, on the exit door's wall
+CLEAR_Z=.055                          # the button in its box
 LAMPS=[(0,y) for y in (4.1,.2,-3.7)]
 CORRIDOR=[(0,FAR-PIER-BAY*(k+.5)) for k in range(BAYS)]
 TUBES=[(-8.1,-4.3),(-8.1,-6.5)]
@@ -102,6 +104,7 @@ def layout():
     for x,y in CORRIDOR: light('lamp','corridor',x,y,3.0)
     for x,y in TUBES: light('lamp','tube',x,y,2.4)
     light('exit','',0,NEAR-.26,1.15)
+    light('clear','',CLEAR[0],NEAR,CLEAR[1],180)
     for i,m in enumerate(MODS):
         s,y=alcove(i)
         rows.append(['alcove',m[0],s*HALF,0,y,-90*s,BAY-PIER,DEEP])
@@ -542,6 +545,51 @@ def projector():
     loft((0,0,0),[(0,-.1),(.045,-.094),(.069,-.078),(0,-.078)],'lamp',16)
 
 
+def clear_box():
+    """The button that clears the trophies, see ClearButton.cs. The wall is at y=0, the box covers its rail."""
+    node('ClearBox')
+    rect((0,.079,0),(.40,.158,.56),'coal',.02)
+    rect((0,.16,0),(.362,.012,.522),'ochre',.005)
+    # Warning stripes above and below.
+    for z in (.219,-.219):
+        rect((0,.164,z),(.352,.008,.066),'gold')
+        for i in range(-3,4):
+            x=i*.05
+            cut([(x-.026,z-.032),(x-.001,z-.032),(x+.026,z+.032),(x+.001,z+.032)],.1695,.003,'ink')
+    # The plate the text goes on.
+    rect((0,.168,-.131),(.336,.01,.092),'wood',.003)
+    rect((0,.174,-.131),(.322,.004,.08),'cream')
+    for x in (-.166,.166):
+        for z in (-.246,.246): wheel((x,.17,z),.0085,.01,'steel',6)
+    # Collar around the button, and the hinge of the guard.
+    with at((0,.166,CLEAR_Z),-90,X):
+        loft((0,0,0),[(.052,0),(.098,0),(.098,.012),(.086,.022),(.060,.022),(.052,.010)],['coal','silver','steel','silver','coal'],24)
+        loft((0,0,0),[(0,.002),(.053,.002)],'ink',24)
+    for s in (-1,1): rect((s*.112,.176,.168),(.022,.028,.026),'steel',.004)
+    # A conduit up to the cornice.
+    tube([(.12,.05,.27),(.12,.05,1.2),(.12,.05,2.12)],.015,'steel',8,X)
+    wheel_z((.12,.05,.29),.024,.03,'brass')
+    for z in (.75,1.55): rect((.12,.026,z),(.062,.05,.022),'coal',.004)
+    node('ClearButton')
+    with at(angle=-90,axis=X):
+        loft((0,0,0),[(0,0),(.034,0),(.034,.034),(.062,.034),(.071,.041),(.073,.052),(.066,.066),(.046,.076),(.020,.080),(0,.081)],
+             ['ink','steel','wine','wine','red','red','red','red','red'],28)
+    node('ClearGuard')
+    # A cage of bars, hung from its top edge: the origin is the hinge.
+    rod((-.1,0,0),(.1,0,0),.0075,'steel',8)
+    low=-.198
+    def bar(x,d):
+        tube([(x,.002,0),(x,d*.7,-.012),(x,d,-.045),(x,d,low+.045),(x,d*.7,low+.012),(x,.004,low)],.0052,'silver',6,X)
+    for x,d in ((-.088,.088),(-.044,.112),(0,.118),(.044,.112),(.088,.088)): bar(x,d)
+    for z in (-.052,-.099,-.146): tube([(-.088,.004,z),(-.09,.086,z),(-.044,.112,z),(0,.118,z),(.044,.112,z),(.09,.086,z),(.088,.004,z)],.0046,'silver',6,Z)
+    rod((-.092,.004,low),(.092,.004,low),.0065,'steel',8)
+    # The tab one lifts it by.
+    with at((0,.126,low+.03),-24,X): rect((0,0,-.012),(.056,.008,.05),'red',.003)
+
+
+def wheel_z(p,r,h,c): cyl(p,r,h,c,12,.003)
+
+
 def wheel_x(x,r,h,c):
     with at((x,0,0),90,Y): cyl((0,0,0),r,h,c,10)
 
@@ -624,5 +672,6 @@ def build():
     lamps()
     tubes()
     projector()
+    clear_box()
     exit_and_portrait()
     junk()

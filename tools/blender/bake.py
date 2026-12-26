@@ -120,6 +120,14 @@ def bake():
     out.mkdir(exist_ok=True)
     for key,data in [('mesh',mesh),('atlas',rgb)]:
         (out/f'room_{key}.bin.gz').write_bytes(gzip.compress(data,mtime=0,compresslevel=6))
+    picture()
+
+
+def picture():
+    """The atlas the mod ships, half the size of the exact one the tools work with."""
+    from PIL import Image
+    raw=gzip.decompress((ROOT/'assets/room_atlas.bin.gz').read_bytes())
+    Image.fromarray(np.frombuffer(raw[8:],'u1').reshape(2048,2048,3)[::-1]).save(ROOT/'assets/room_atlas.jpg',quality=97,subsampling=0)
 
 
 if __name__=='__main__': bake()

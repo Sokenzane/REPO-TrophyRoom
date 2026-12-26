@@ -28,7 +28,8 @@ namespace TrophyRoom
         float opened, retry, saveAt = -1, errorAt, fade, hello, sweep, blocked, reveal;
         int attempts, asked;
         internal const float Halfway = .22f;
-        const float HoldTime = .55f;
+        /// <summary>Clearing the trophies takes a much longer press than anything else.</summary>
+        const float HoldTime = .55f, ClearTime = 2.5f;
         float held;
 
         internal SaveFile Save => save;
@@ -288,6 +289,34 @@ namespace TrophyRoom
             Show();
         }
 
+        // ---- Starting over ----
+
+        /// <summary>How many trophies the button would clear: this player's own, or the made-up ones of a preview.</summary>
+        int Clearable => (preview != Preview.None ? fake.Values : save.Data.Entries.Values).Count(e => e.Won);
+
+        /// <summary>
+        /// The button by the exit clears the save of whoever presses it, never somebody else's. The room shows the host's trophies,
+        /// so it empties for everybody when the host does it, and stays as it is when a guest does.
+        /// </summary>
+        void ClearTrophies()
+        {
+            room.Clear.Shut();
+            if (preview != Preview.None) SetPreview(Preview.Nothing);
+            else if (!save.Clear())
+            {
+                Display.Say(save.ReadOnly ? Lang.Warning(Notice.Newer) : Lang.T("The trophies couldn't be erased. Nothing was changed.", "Impossible d'effacer les trophées. Rien n'a changé."), 7);
+                return;
+            }
+            else
+            {
+                saveAt = -1;
+                refresh = true;
+                Display.Say(Host ? Lang.T("All trophies erased", "Tous les trophées sont effacés")
+                    : Lang.T("Your trophies are erased. This room still shows the host's.", "Tes trophées sont effacés. Cette salle montre toujours ceux de l'hôte."), 7);
+            }
+            Sound.Play(Cue.Trombone, room.Clear.Center, .6f);
+        }
+
         // ---- Going in and out ----
 
         /// <summary>The way in: the foot of the wall under the poster, or of the floor sign.</summary>
@@ -342,7 +371,7 @@ namespace TrophyRoom
             var a = PlayerAvatar.instance;
             float before = held;
             held = 0;
-            if (a.deadSet || a.isDisabled || Time.timeScale == 0 || Hud.MenuOpen || !SemiFunc.NoTextInputsActive() || (DevMenu.Instance && DevMenu.Instance.IsOpen)) return;
+            if (a.deadSet || a.isDisabled || Time.timeScale == 0 || Hud.MenuOpen || !SemiFunc.NoTextInputsActive() || DevCommand.MenuOpen) return;
             bool Aim(Vector3 at, float radius, float range)
             {
                 var d = at - eye.position;
@@ -350,12 +379,12 @@ namespace TrophyRoom
                 return along > 0 && along < range && (d - along * eye.forward).sqrMagnitude < radius * radius;
             }
             // Holding only counts from a fresh press: the same key may still be down from the poster or from the way in.
-            bool Hold()
+            bool Hold(float time = HoldTime)
             {
                 if (SemiFunc.InputDown(InputKey.Interact)) held = .0001f;
                 else if (before > 0 && SemiFunc.InputHold(InputKey.Interact)) held = before + Time.deltaTime;
-                Display.Hold = held / HoldTime;
-                return held >= HoldTime;
+                Display.Hold = held / time;
+                return held >= time;
             }
             if (!Inside)
             {
@@ -374,6 +403,27 @@ namespace TrophyRoom
                 Display.Prompt = Lang.T($"Hold {Hud.Interact} to enter", $"Maintiens {Hud.Interact} pour entrer");
                 Display.About = Lang.T("Trophy room", "Salle des trophées");
                 if (Hold()) Go(true);
+                return;
+            }
+            if (Aim(room.Clear.Center, .26f, 2.2f))
+            {
+                int count = Clearable;
+                if (count == 0) Display.Prompt = Lang.T("No trophy to clear", "Aucun trophée à vider");
+                else if (!room.Clear.Open)
+                {
+                    Display.Prompt = Lang.T($"Tap {Hud.Interact} to lift the guard", $"Tapote {Hud.Interact} pour soulever la grille");
+                    Display.About = Lang.T("Clear all trophies", "Vider les trophées");
+                    if (SemiFunc.InputDown(InputKey.Interact)) room.Clear.Lift();
+                }
+                else
+                {
+                    Display.Prompt = count == 1 ? Lang.T($"Hold {Hud.Interact} to erase your only trophy", $"Maintiens {Hud.Interact} pour effacer ton seul trophée")
+                        : Lang.T($"Hold {Hud.Interact} to erase your {count} trophies", $"Maintiens {Hud.Interact} pour effacer tes {count} trophées");
+                    Display.About = Host || preview != Preview.None ? Lang.T("You can't undo this", "C'est définitif") : Lang.T("Your collection only, not the host's", "Ta collection seulement, pas celle de l'hôte");
+                    bool done = Hold(ClearTime);
+                    room.Clear.Press(Mathf.Clamp01(held / ClearTime));
+                    if (done) { held = 0; ClearTrophies(); }
+                }
                 return;
             }
             if (Aim(room.Origin + Room.Exit, .78f, 2.6f))

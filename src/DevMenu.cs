@@ -5,10 +5,11 @@ using static TrophyRoom.Lang;
 
 namespace TrophyRoom
 {
-    internal sealed class DevMenu : MonoBehaviour
+    internal sealed partial class DevMenu : MonoBehaviour
     {
         internal static DevMenu Instance;
         internal bool IsOpen;
+        internal static readonly Color Accent = new Color(.8f, .84f, .92f);
         const int Count = 12;
         readonly DevPanel.Row[] rows = new DevPanel.Row[Count];
         readonly string[] info = new string[4];
@@ -93,6 +94,24 @@ namespace TrophyRoom
             catch (System.Exception ex) { Plugin.Log.LogError(ex); status = ex.Message; }
         }
 
+        void Facts()
+        {
+            var m = Manager.Instance;
+            var data = m.Save.Data;
+            info[0] = $"{T("Won", "Gagnés")} {data.Entries.Values.Count(e => e.Won)} / {Catalog.All.Length}   {T("to unveil", "à dévoiler")} {data.Unseen.Count()}   " +
+                $"{T("monsters", "monstres")} {data.Find("hunter")?.Count ?? 0}   {T("purchases", "achats")} {data.Find("exact_change")?.Count ?? 0}   {T("deaths", "morts")} {data.Find("most_deaths")?.Count ?? 0}";
+            info[1] = Watch.LevelTime < 0 ? "" : $"{T("This level", "Ce niveau")}   {Watch.LevelTime:0} s   {T("deaths", "morts")} {Watch.LevelDeaths}";
+            info[2] = m.Save.FilePath;
+            info[3] = Warning(m.Save.Notice);
+        }
+
+        internal System.Collections.Generic.IEnumerable<string> Info()
+        {
+            if (!Manager.Instance || Manager.Instance.Save == null) return null;
+            Facts();
+            return info;
+        }
+
         void OnGUI()
         {
             if (!IsOpen || Event.current.type != EventType.Repaint) return;
@@ -102,14 +121,9 @@ namespace TrophyRoom
                 refresh = Time.unscaledTime + .25f;
                 for (int i = 0; i < Count; i++) rows[i] = Label(i);
                 rows[9] = DevPanel.Row.Choice(Label(9), Name(Catalog.All[trophy].Id));
-                var data = m.Save.Data;
-                info[0] = $"{T("Won", "Gagnés")} {data.Entries.Values.Count(e => e.Won)} / {Catalog.All.Length}   {T("to unveil", "à dévoiler")} {data.Unseen.Count()}   " +
-                    $"{T("monsters", "monstres")} {data.Find("hunter")?.Count ?? 0}   {T("purchases", "achats")} {data.Find("exact_change")?.Count ?? 0}   {T("deaths", "morts")} {data.Find("most_deaths")?.Count ?? 0}";
-                info[1] = Watch.LevelTime < 0 ? "" : $"{T("This level", "Ce niveau")}   {Watch.LevelTime:0} s   {T("deaths", "morts")} {Watch.LevelDeaths}";
-                info[2] = m.Save.FilePath;
-                info[3] = Warning(m.Save.Notice);
+                Facts();
             }
-            DevPanel.Draw(Title, new Color(.8f, .84f, .92f), null, rows, choice, null, status, info,
+            DevPanel.Draw(Title, Accent, null, rows, choice, null, status, info,
                 T("Up/Down choose   Left/Right trophy   Enter run", "Haut/Bas choisir   Gauche/Droite trophée   Entrée lancer"));
         }
     }
