@@ -107,6 +107,7 @@ namespace TrophyRoom
             s.rolloffMode = AudioRolloffMode.Linear;
             s.minDistance = 2;
             s.maxDistance = 14;
+            if (AudioManager.instance && AudioManager.instance.SoundMasterGroup) s.outputAudioMixerGroup = AudioManager.instance.SoundMasterGroup; // follows the game's volume settings
             return s;
         }
 
